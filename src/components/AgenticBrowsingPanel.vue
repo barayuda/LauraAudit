@@ -3,19 +3,19 @@
     <!-- Header -->
     <div class="flex items-center justify-between flex-wrap gap-3 border-b border-white/10 pb-3">
       <div>
-        <h3 class="text-sm font-normal uppercase tracking-bugatti-caps text-white font-sans">
+        <h3 class="text-sm font-normal uppercase tracking-laura-caps text-white font-sans">
           AGENTIC BROWSING <span class="text-[#999999]">[EXPERIMENTAL]</span>
         </h3>
         <p class="text-xs text-[#999999]">How well this page can be read and operated by an AI browsing agent (WebMCP, agent-accessibility, llms.txt).</p>
       </div>
-      <span class="text-[10px] uppercase tracking-bugatti-mono px-2.5 py-0.5 border border-white/30 text-white">
+      <span class="text-[10px] uppercase tracking-laura-mono px-2.5 py-0.5 border border-white/30 text-white">
         {{ data.summary }}
       </span>
     </div>
 
     <!-- Unavailable state -->
-    <div v-if="!data.available" class="bugatti-panel p-6 flex flex-col gap-2 bg-black border border-white/15">
-      <span class="text-xs uppercase tracking-bugatti-mono text-white">NOT AVAILABLE FROM THIS AUDIT SOURCE</span>
+    <div v-if="!data.available" class="laura-panel p-6 flex flex-col gap-2 bg-black border border-white/15">
+      <span class="text-xs uppercase tracking-laura-mono text-white">NOT AVAILABLE FROM THIS AUDIT SOURCE</span>
       <p class="text-xs text-[#999999] leading-relaxed font-sans">{{ data.note }}</p>
     </div>
 
@@ -24,12 +24,12 @@
       <div
         v-for="check in data.checks"
         :key="check.id"
-        class="bugatti-panel flex flex-col gap-2 bg-black border border-white/15"
+        class="laura-panel flex flex-col gap-2 bg-black border border-white/15"
       >
         <div class="flex items-center justify-between">
-          <span class="text-[10px] text-[#999999] uppercase tracking-bugatti-mono">{{ check.group }}</span>
+          <span class="text-[10px] text-[#999999] uppercase tracking-laura-mono">{{ check.group }}</span>
           <span
-            class="text-[10px] uppercase tracking-bugatti-mono px-2 py-0.5 border"
+            class="text-[10px] uppercase tracking-laura-mono px-2 py-0.5 border"
             :class="statusBadgeClass(check.status)"
           >
             {{ statusLabel(check.status) }}

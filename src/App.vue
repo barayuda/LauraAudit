@@ -23,6 +23,30 @@
 
           <!-- Audit Results -->
           <template v-else-if="store.auditResult">
+            <!-- Data Source Indicator: real live API vs simulated fallback telemetry -->
+            <div
+              v-if="store.auditResult.metadata?.isLive"
+              class="chip-laura-live self-start"
+              role="status"
+            >
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              LIVE — REAL-TIME GOOGLE PAGESPEED INSIGHTS DATA
+            </div>
+            <div
+              v-else
+              class="laura-panel p-4 flex items-center gap-3 border-amber-500/50 dark:border-amber-500/40"
+              role="status"
+            >
+              <span class="chip-laura-fallback shrink-0">
+                <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+                FALLBACK DATA
+              </span>
+              <p class="text-xs font-mono text-slate-600 dark:text-[#999999]">
+                Live PageSpeed Insights API unavailable — showing simulated local telemetry, not a real audit of this URL.
+                <span class="block text-slate-400 dark:text-white/40 mt-0.5">Reason: {{ store.auditResult.metadata?.fallbackReason || 'unknown' }}</span>
+              </p>
+            </div>
+
             <!-- 4 Radial Category Gauges -->
             <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
               <ScoreGauge
@@ -57,7 +81,7 @@
           </template>
 
           <!-- Fallback if no audit result yet -->
-          <div v-else class="bugatti-panel p-12 text-center flex flex-col items-center gap-4">
+          <div v-else class="laura-panel p-12 text-center flex flex-col items-center gap-4">
             <span class="text-3xl">🚨</span>
             <h3 class="text-lg font-bold font-sans uppercase tracking-wider text-slate-900 dark:text-white">NO AUDIT TELEMETRY GENERATED YET</h3>
             <p class="text-xs text-slate-500 dark:text-[#999999] font-mono max-w-md">Click "RUN AUDIT TELEMETRY" above to execute an automated audit on your target URL.</p>
@@ -101,7 +125,7 @@
       <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
         <div class="flex items-center gap-2">
           <span class="w-2 h-2 rounded-full bg-slate-900 dark:bg-white"></span>
-          <span class="text-slate-900 dark:text-white font-bold tracking-bugatti-mono uppercase">LAURAAUDIT</span>
+          <span class="text-slate-900 dark:text-white font-bold tracking-laura-mono uppercase">LAURAAUDIT</span>
         </div>
         <span>AUTOMATED GOOGLE LIGHTHOUSE ENGINE V11.4.0 • AI AGENT SYSTEM</span>
         <div class="flex items-center gap-4 text-[11px]">

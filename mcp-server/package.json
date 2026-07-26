@@ -1,6 +1,6 @@
 {
   "name": "@lauraaudit/mcp-server",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "description": "MCP server exposing real Lighthouse audits and safe repo-patch tools to AI agents pairing on LauraAudit performance fixes.",

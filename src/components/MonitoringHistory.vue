@@ -1,9 +1,9 @@
 <template>
   <div class="flex flex-col gap-5 font-mono">
     <!-- Header -->
-    <div class="bugatti-panel p-5 flex items-center justify-between flex-wrap gap-3">
+    <div class="laura-panel p-5 flex items-center justify-between flex-wrap gap-3">
       <div>
-        <h3 class="text-sm font-normal uppercase tracking-bugatti-caps text-white font-sans">MULTI-URL ROUTE TELEMETRY MONITORING</h3>
+        <h3 class="text-sm font-normal uppercase tracking-laura-caps text-white font-sans">MULTI-URL ROUTE TELEMETRY MONITORING</h3>
         <p class="text-xs text-[#999999]">Track historical Lighthouse score trends, LCP shifts, and regression alerts across all project routes.</p>
       </div>
       <div class="flex gap-2 text-xs">
@@ -11,7 +11,7 @@
           v-for="range in ['7D', '30D', '90D']"
           :key="range"
           @click="selectedRange = range"
-          class="btn-bugatti-secondary text-[11px]"
+          class="btn-laura-secondary text-[11px]"
           :class="{ '!text-white !border-white bg-white/10': selectedRange === range }"
         >
           {{ range }}
@@ -20,10 +20,10 @@
     </div>
 
     <!-- Routes Table -->
-    <div class="bugatti-panel p-5 flex flex-col gap-4">
+    <div class="laura-panel p-5 flex flex-col gap-4">
       <div class="flex items-center justify-between border-b border-white/10 pb-3">
-        <h4 class="text-xs uppercase tracking-bugatti-mono text-white font-bold">MONITORED ROUTES & RECENT AUDITS</h4>
-        <span class="px-2.5 py-0.5 text-xs uppercase tracking-bugatti-mono border border-white/30 text-white">
+        <h4 class="text-xs uppercase tracking-laura-mono text-white font-bold">MONITORED ROUTES & RECENT AUDITS</h4>
+        <span class="px-2.5 py-0.5 text-xs uppercase tracking-laura-mono border border-white/30 text-white">
           3 ACTIVE TRACKERS
         </span>
       </div>
@@ -31,7 +31,7 @@
       <div class="overflow-x-auto">
         <table class="w-full text-left text-xs border-collapse">
           <thead>
-            <tr class="border-b border-white/20 text-[#999999] uppercase tracking-bugatti-mono text-[10px]">
+            <tr class="border-b border-white/20 text-[#999999] uppercase tracking-laura-mono text-[10px]">
               <th class="p-3">Target Route</th>
               <th class="p-3">Category</th>
               <th class="p-3">Perf Score</th>
@@ -78,7 +78,7 @@
                 </div>
               </td>
               <td class="p-3">
-                <button @click.stop="inspectRoute(item.url)" class="btn-bugatti-secondary !px-2.5 !py-1 text-[10px]">
+                <button @click.stop="inspectRoute(item.url)" class="btn-laura-secondary !px-2.5 !py-1 text-[10px]">
                   AUDIT NOW
                 </button>
               </td>
@@ -89,13 +89,13 @@
     </div>
 
     <!-- Trend Detail Graph -->
-    <div class="bugatti-panel p-5 flex flex-col gap-4" v-if="activeRouteData">
+    <div class="laura-panel p-5 flex flex-col gap-4" v-if="activeRouteData">
       <div class="flex items-center justify-between flex-wrap gap-2 border-b border-white/10 pb-3">
         <div>
-          <h4 class="text-sm uppercase tracking-bugatti-caps text-white font-sans">HISTORICAL TELEMETRY SHIFT: {{ activeRouteData.name }}</h4>
+          <h4 class="text-sm uppercase tracking-laura-caps text-white font-sans">HISTORICAL TELEMETRY SHIFT: {{ activeRouteData.name }}</h4>
           <span class="text-xs text-[#999999]">{{ activeRouteData.url }}</span>
         </div>
-        <span class="px-3 py-1 border border-white text-white text-xs font-bold uppercase tracking-bugatti-mono">
+        <span class="px-3 py-1 border border-white text-white text-xs font-bold uppercase tracking-laura-mono">
           📈 +6 SCORE BOOST (LAST 7 DAYS)
         </span>
       </div>

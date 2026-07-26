@@ -3,7 +3,7 @@
     <!-- Header & Category Filter -->
     <div class="flex items-center justify-between flex-wrap gap-3 border-b border-white/10 pb-3">
       <div>
-        <h3 class="text-sm font-normal uppercase tracking-bugatti-caps text-white font-sans">OPPORTUNITIES & DIAGNOSTIC RECOMMENDATIONS</h3>
+        <h3 class="text-sm font-normal uppercase tracking-laura-caps text-white font-sans">OPPORTUNITIES & DIAGNOSTIC RECOMMENDATIONS</h3>
         <p class="text-xs text-[#999999]">Technical optimizations to elevate page load speed and Core Web Vitals telemetry.</p>
       </div>
       <div class="flex gap-2 text-xs">
@@ -11,7 +11,7 @@
           v-for="cat in ['All', 'Performance', 'Visual Stability']"
           :key="cat"
           @click="selectedCategory = cat"
-          class="btn-bugatti-secondary text-[11px]"
+          class="btn-laura-secondary text-[11px]"
           :class="{ '!text-white !border-white bg-white/10': selectedCategory === cat }"
         >
           {{ cat }}
@@ -24,7 +24,7 @@
       <div
         v-for="opp in filteredOpportunities"
         :key="opp.id"
-        class="bugatti-panel p-0 overflow-hidden bg-black border border-white/20"
+        class="laura-panel p-0 overflow-hidden bg-black border border-white/20"
       >
         <div
           @click="toggleOpp(opp.id)"
@@ -32,7 +32,7 @@
         >
           <div class="flex items-center gap-3">
             <span class="w-1.5 h-1.5 bg-white"></span>
-            <span class="text-xs uppercase tracking-bugatti-mono font-bold text-white font-sans">{{ opp.title }}</span>
+            <span class="text-xs uppercase tracking-laura-mono font-bold text-white font-sans">{{ opp.title }}</span>
           </div>
 
           <div class="flex items-center gap-3 text-xs">
@@ -54,7 +54,7 @@
 
           <!-- Culprits -->
           <div v-if="opp.culpritNodes && opp.culpritNodes.length" class="flex flex-col gap-2">
-            <h5 class="text-[10px] uppercase tracking-bugatti-mono text-[#999999]">CULPRIT DOM NODES & ASSETS:</h5>
+            <h5 class="text-[10px] uppercase tracking-laura-mono text-[#999999]">CULPRIT DOM NODES & ASSETS:</h5>
             <div class="flex flex-col gap-2 font-mono">
               <div
                 v-for="(node, idx) in opp.culpritNodes"
@@ -70,10 +70,10 @@
           <!-- AI Patch -->
           <div v-if="opp.aiPatch" class="p-4 border border-white/30 bg-black flex flex-col gap-3">
             <div class="flex items-center justify-between">
-              <span class="text-xs uppercase tracking-bugatti-mono font-bold text-white">🤖 AI AGENT REMEDIATION PATCH</span>
+              <span class="text-xs uppercase tracking-laura-mono font-bold text-white">🤖 AI AGENT REMEDIATION PATCH</span>
               <button
                 @click="copyCode(opp.aiPatch.codeSnippet)"
-                class="btn-bugatti-pill text-[10px] py-1 px-4"
+                class="btn-laura-pill text-[10px] py-1 px-4"
               >
                 {{ copied ? 'COPIED TO CLIPBOARD ✓' : 'COPY PATCH CODE' }}
               </button>

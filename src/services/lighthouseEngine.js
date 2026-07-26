@@ -41,11 +41,12 @@ export class LighthouseEngine {
     const cleanUrl = url || 'https://www.sentineltech.com/en';
     const isMobile = formFactor === 'mobile';
     const strategy = isMobile ? 'mobile' : 'desktop';
+    let fallbackReason = null;
 
     // 1. Try Live Google PageSpeed Insights API
     try {
       const apiUrl = `https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=${encodeURIComponent(cleanUrl)}&strategy=${strategy}&category=performance&category=accessibility&category=best-practices&category=seo`;
-      
+
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 6000); // 6s timeout for fast response
 
@@ -56,9 +57,14 @@ export class LighthouseEngine {
         const data = await response.json();
         return this.parseLivePageSpeedData(cleanUrl, formFactor, data);
       }
+
+      const errorBody = await response.json().catch(() => null);
+      fallbackReason = errorBody?.error?.message || `API responded with HTTP ${response.status}`;
     } catch (e) {
-      console.log('Using local Lighthouse v13.4.1 telemetry engine:', e.message);
+      fallbackReason = e.name === 'AbortError' ? 'Live API request timed out after 6s' : e.message;
     }
+
+    console.log('Using local Lighthouse v13.4.1 telemetry engine:', fallbackReason);
 
     // 2. Fallback to Local Lighthouse Engine v13.4.1 Simulator
     await new Promise(resolve => setTimeout(resolve, 800));
@@ -137,7 +143,8 @@ export class LighthouseEngine {
         lighthouseVersion: "13.4.1 (Local CLI + Engine)",
         benchmarkIndex: isMobile ? 1340 : 2850,
         isLive: false,
-        engineMode: "Lighthouse CLI v13.4.1 Telemetry"
+        engineMode: "Lighthouse CLI v13.4.1 Telemetry",
+        fallbackReason: fallbackReason || 'Live PageSpeed Insights API unavailable'
       },
 
       scores: scoreObject,

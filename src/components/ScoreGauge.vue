@@ -1,6 +1,6 @@
 <template>
   <div
-    class="bugatti-panel flex flex-col items-center gap-3 relative overflow-hidden"
+    class="laura-panel flex flex-col items-center gap-3 relative overflow-hidden"
     role="region"
     :aria-label="`${title} telemetry score: ${displayScore} out of 100`"
   >
@@ -30,8 +30,8 @@
     </div>
 
     <div class="flex flex-col items-center gap-1.5 text-center">
-      <span class="text-xs font-mono uppercase tracking-bugatti-mono text-slate-500 dark:text-[#999999]">{{ title }}</span>
-      <span class="text-[10px] font-mono uppercase tracking-bugatti-mono px-2.5 py-0.5 border border-slate-300 dark:border-white/30 text-slate-900 dark:text-white">
+      <span class="text-xs font-mono uppercase tracking-laura-mono text-slate-500 dark:text-[#999999]">{{ title }}</span>
+      <span class="text-[10px] font-mono uppercase tracking-laura-mono px-2.5 py-0.5 border border-slate-300 dark:border-white/30 text-slate-900 dark:text-white">
         {{ scoreLabel }}
       </span>
     </div>

@@ -71,7 +71,7 @@
 
 ## 🎨 Design System & Theme Engine
 
-- **Bugatti-Inspired Monochrome Austerity**: Minimalist cinema-black (`#000000`) and showroom white (`#ffffff`) typography tokens.
+- **Laura-Inspired Monochrome Austerity**: Minimalist cinema-black (`#000000`) and showroom white (`#ffffff`) typography tokens.
 - **Adaptive Light Mode ☀️ & Dark Mode 🌙**: Full support for dynamic theme switching with zero flash on page load.
 - **`localStorage` Persistence**: Your theme selection is automatically saved in `localStorage` and persists across browser refreshes.
 
@@ -180,7 +180,7 @@ pnpm install
 ```bash
 pnpm dev
 ```
-Open **`http://127.0.0.1:3000`** in your browser.
+Open **`http://127.0.0.1:14024`** in your browser.
 
 ### 3. Production Build
 ```bash

@@ -7,54 +7,63 @@
     @apply bg-slate-50 text-slate-900 dark:bg-black dark:text-white font-sans min-h-screen antialiased selection:bg-black selection:text-white dark:selection:bg-white dark:selection:text-black transition-colors duration-200;
   }
 
-  /* Bugatti Monospace Telemetry Focus Outline */
+  /* Laura Monospace Telemetry Focus Outline */
   :focus-visible {
     @apply outline-none ring-1 ring-black dark:ring-white ring-offset-2 ring-offset-white dark:ring-offset-black;
   }
 }
 
 @layer utilities {
-  .tracking-bugatti-hero {
+  .tracking-laura-hero {
     letter-spacing: 0.25em;
   }
-  .tracking-bugatti-caps {
+  .tracking-laura-caps {
     letter-spacing: 0.2em;
   }
-  .tracking-bugatti-mono {
+  .tracking-laura-mono {
     letter-spacing: 0.15em;
   }
 }
 
 @layer components {
-  /* Bugatti Surface Panel - Adaptive Light & Dark Canvas */
-  .bugatti-panel {
+  /* Laura Surface Panel - Adaptive Light & Dark Canvas */
+  .laura-panel {
     @apply bg-white text-slate-900 border border-slate-200 dark:bg-black dark:text-white dark:border-white/15 rounded-none p-6 transition-all duration-200;
   }
 
-  .bugatti-panel-interactive {
-    @apply bugatti-panel hover:border-slate-400 dark:hover:border-white/40 focus-within:border-black dark:focus-within:border-white;
+  .laura-panel-interactive {
+    @apply laura-panel hover:border-slate-400 dark:hover:border-white/40 focus-within:border-black dark:focus-within:border-white;
   }
 
-  /* Bugatti Pill Button */
-  .btn-bugatti-pill {
+  /* Laura Pill Button */
+  .btn-laura-pill {
     @apply border border-slate-900 text-slate-900 bg-transparent hover:bg-slate-900 hover:text-white dark:border-white dark:text-white dark:hover:bg-white dark:hover:text-black rounded-full px-6 py-2.5 font-mono text-xs uppercase tracking-[0.15em] font-medium transition-all duration-200 focus-visible:ring-1 focus-visible:ring-black dark:focus-visible:ring-white disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-slate-900 dark:disabled:hover:text-white disabled:cursor-not-allowed;
   }
 
-  .btn-bugatti-secondary {
+  .btn-laura-secondary {
     @apply border border-slate-300 text-slate-600 hover:text-slate-900 hover:border-slate-900 dark:border-[#999999]/40 dark:text-[#999999] dark:hover:text-white dark:hover:border-white bg-transparent rounded-full px-5 py-2 font-mono text-xs uppercase tracking-[0.15em] transition-all duration-200;
   }
 
   /* Telemetry Status Badges */
-  .badge-bugatti-good {
+  .badge-laura-good {
     @apply border border-slate-900 text-slate-900 bg-slate-100 dark:border-white dark:text-white dark:bg-white/10 font-mono text-[10px] uppercase tracking-[0.15em] px-2.5 py-0.5 rounded-none;
   }
 
-  .badge-bugatti-average {
+  .badge-laura-average {
     @apply border border-slate-400 text-slate-600 dark:border-[#999999] dark:text-[#999999] bg-transparent font-mono text-[10px] uppercase tracking-[0.15em] px-2.5 py-0.5 rounded-none;
   }
 
-  .badge-bugatti-poor {
+  .badge-laura-poor {
     @apply border border-slate-300 text-slate-400 dark:border-white/40 dark:text-white/60 bg-transparent font-mono text-[10px] uppercase tracking-[0.15em] px-2.5 py-0.5 rounded-none;
+  }
+
+  /* Data Source Chips - Live API vs Fallback/Simulated Telemetry */
+  .chip-laura-live {
+    @apply inline-flex items-center gap-2 border border-emerald-600/40 text-emerald-700 dark:text-emerald-400 bg-emerald-500/5 font-mono text-[10px] uppercase tracking-[0.15em] px-2.5 py-1 rounded-none;
+  }
+
+  .chip-laura-fallback {
+    @apply inline-flex items-center gap-2 border border-amber-500/50 text-amber-700 dark:text-amber-400 bg-amber-500/10 font-mono text-[10px] uppercase tracking-[0.15em] px-2.5 py-1 rounded-none;
   }
 }
 
@@ -74,16 +83,16 @@
 }
 
 /* Scanning Pulse Line */
-@keyframes bugatti-scan {
+@keyframes laura-scan {
   0% { transform: translateY(-100%); }
   100% { transform: translateY(1000%); }
 }
 
-.bugatti-scanning::after {
+.laura-scanning::after {
   content: '';
   position: absolute;
   top: 0; left: 0; right: 0;
   height: 1px;
   @apply bg-slate-900 dark:bg-white;
-  animation: bugatti-scan 2.5s linear infinite;
+  animation: laura-scan 2.5s linear infinite;
 }

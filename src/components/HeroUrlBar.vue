@@ -1,12 +1,12 @@
 <template>
-  <section class="bugatti-panel flex flex-col gap-6 relative overflow-hidden" aria-labelledby="hero-title">
+  <section class="laura-panel flex flex-col gap-6 relative overflow-hidden" aria-labelledby="hero-title">
     <!-- Hero Header -->
     <div class="flex items-start justify-between flex-wrap gap-4">
       <div class="flex flex-col gap-2 max-w-4xl">
-        <div class="text-xs font-mono uppercase tracking-bugatti-hero text-slate-600 dark:text-[#999999] font-medium">
+        <div class="text-xs font-mono uppercase tracking-laura-hero text-slate-600 dark:text-[#999999] font-medium">
           LIGHTHOUSE PERFORMANCE DOSSIER • ENGINE V11.4.0
         </div>
-        <h2 id="hero-title" class="text-3xl md:text-5xl font-normal tracking-bugatti-hero uppercase text-slate-900 dark:text-white font-sans leading-none">
+        <h2 id="hero-title" class="text-3xl md:text-5xl font-normal tracking-laura-hero uppercase text-slate-900 dark:text-white font-sans leading-none">
           INSPECT WEB TELEMETRY
         </h2>
         <p class="text-xs md:text-sm text-slate-600 dark:text-[#999999] font-mono leading-relaxed max-w-2xl pt-1">
@@ -17,7 +17,7 @@
       <!-- Active Inspected Target Badge -->
       <div v-if="store.currentUrl" class="hidden sm:flex items-center gap-2 px-4 py-2 border border-slate-300 dark:border-white/20 font-mono text-xs text-slate-900 dark:text-white bg-slate-50 dark:bg-black">
         <span class="w-2 h-2 rounded-full bg-emerald-600 dark:bg-white animate-pulse" aria-hidden="true"></span>
-        <span class="text-slate-600 dark:text-[#999999] uppercase tracking-bugatti-mono">TARGET:</span>
+        <span class="text-slate-600 dark:text-[#999999] uppercase tracking-laura-mono">TARGET:</span>
         <span class="font-normal uppercase tracking-wider truncate max-w-xs">{{ store.currentUrl }}</span>
         <span class="text-slate-600 dark:text-[#999999] font-bold text-[10px]">[{{ store.formFactor.toUpperCase() }}]</span>
       </div>
@@ -54,7 +54,7 @@
           type="button"
           @click="store.setFormFactor('desktop')"
           :aria-pressed="store.formFactor === 'desktop'"
-          class="px-4 py-2 uppercase tracking-bugatti-mono transition-all focus-visible:ring-2 focus-visible:ring-slate-900 dark:focus-visible:ring-white"
+          class="px-4 py-2 uppercase tracking-laura-mono transition-all focus-visible:ring-2 focus-visible:ring-slate-900 dark:focus-visible:ring-white"
           :class="store.formFactor === 'desktop'
             ? 'bg-slate-900 text-white dark:bg-white dark:text-black font-bold'
             : 'text-slate-600 hover:text-slate-900 dark:text-[#999999] dark:hover:text-white'"
@@ -65,7 +65,7 @@
           type="button"
           @click="store.setFormFactor('mobile')"
           :aria-pressed="store.formFactor === 'mobile'"
-          class="px-4 py-2 uppercase tracking-bugatti-mono transition-all focus-visible:ring-2 focus-visible:ring-slate-900 dark:focus-visible:ring-white"
+          class="px-4 py-2 uppercase tracking-laura-mono transition-all focus-visible:ring-2 focus-visible:ring-slate-900 dark:focus-visible:ring-white"
           :class="store.formFactor === 'mobile'
             ? 'bg-slate-900 text-white dark:bg-white dark:text-black font-bold'
             : 'text-slate-600 hover:text-slate-900 dark:text-[#999999] dark:hover:text-white'"
@@ -79,7 +79,7 @@
         type="submit"
         :disabled="store.isAuditing"
         :aria-busy="store.isAuditing"
-        class="btn-bugatti-pill focus-visible:ring-2 focus-visible:ring-slate-900 dark:focus-visible:ring-white focus-visible:ring-offset-2"
+        class="btn-laura-pill focus-visible:ring-2 focus-visible:ring-slate-900 dark:focus-visible:ring-white focus-visible:ring-offset-2"
       >
         <span v-if="store.isAuditing" class="animate-spin mr-1" aria-hidden="true">⏳</span>
         <span>{{ store.isAuditing ? 'EXECUTING AUDIT...' : 'RUN AUDIT TELEMETRY' }}</span>
@@ -88,14 +88,14 @@
 
     <!-- Quick Presets Row -->
     <div class="flex items-center gap-3 flex-wrap pt-3 border-t border-slate-200 dark:border-white/10 text-xs font-mono">
-      <span class="text-slate-600 dark:text-[#999999] uppercase tracking-bugatti-mono font-normal">PRESET TARGETS:</span>
+      <span class="text-slate-600 dark:text-[#999999] uppercase tracking-laura-mono font-normal">PRESET TARGETS:</span>
       <div class="flex items-center gap-2 flex-wrap">
         <button
           v-for="preset in presets"
           :key="preset.url"
           type="button"
           @click="selectPreset(preset.url)"
-          class="btn-bugatti-secondary text-[11px] focus-visible:ring-2 focus-visible:ring-slate-900 dark:focus-visible:ring-white"
+          class="btn-laura-secondary text-[11px] focus-visible:ring-2 focus-visible:ring-slate-900 dark:focus-visible:ring-white"
           :class="{ '!text-slate-900 !border-slate-900 bg-slate-100 dark:!text-white dark:!border-white dark:bg-white/10': store.currentUrl === preset.url }"
           :aria-label="`Audit preset target ${preset.label}`"
         >

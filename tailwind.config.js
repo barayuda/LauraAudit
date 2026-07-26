@@ -8,8 +8,8 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Bugatti Design System Tokens
-        bugatti: {
+        // Laura Design System Tokens
+        laura: {
           black: '#000000',
           velvet: '#050505',
           dark: '#0a0a0a',
@@ -23,9 +23,9 @@ export default {
         mono: ['JetBrains Mono', 'Menlo', 'Monaco', 'monospace'],
       },
       letterSpacing: {
-        'bugatti-hero': '0.25em',
-        'bugatti-caps': '0.2em',
-        'bugatti-mono': '0.15em',
+        'laura-hero': '0.25em',
+        'laura-caps': '0.2em',
+        'laura-mono': '0.15em',
       },
       borderRadius: {
         'none': '0px',

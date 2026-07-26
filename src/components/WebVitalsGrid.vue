@@ -3,10 +3,10 @@
     <!-- Header -->
     <div class="flex items-center justify-between flex-wrap gap-2 border-b border-white/10 pb-3">
       <div>
-        <h3 class="text-sm font-normal uppercase tracking-bugatti-caps text-white font-sans">CORE WEB VITALS TELEMETRY INSTRUMENTS</h3>
+        <h3 class="text-sm font-normal uppercase tracking-laura-caps text-white font-sans">CORE WEB VITALS TELEMETRY INSTRUMENTS</h3>
         <p class="text-xs text-[#999999]">Standard PageSpeed metrics evaluated for desktop & mobile form factors.</p>
       </div>
-      <div class="flex items-center gap-4 text-xs text-[#999999] uppercase tracking-bugatti-mono">
+      <div class="flex items-center gap-4 text-xs text-[#999999] uppercase tracking-laura-mono">
         <span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 bg-white"></span> OPTIMAL</span>
         <span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 bg-[#999999]"></span> MARGINAL</span>
         <span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 bg-white/40"></span> CRITICAL</span>
@@ -18,7 +18,7 @@
       <div
         v-for="vital in metrics"
         :key="vital.id"
-        class="bugatti-panel flex flex-col gap-3 relative overflow-hidden bg-black border border-white/15"
+        class="laura-panel flex flex-col gap-3 relative overflow-hidden bg-black border border-white/15"
       >
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-2">
@@ -27,7 +27,7 @@
             </span>
             <span class="text-[10px] text-[#999999]">WEIGHT: {{ vital.weight }}</span>
           </div>
-          <span class="text-[10px] uppercase tracking-bugatti-mono px-2 py-0.5 border border-white/30 text-white">
+          <span class="text-[10px] uppercase tracking-laura-mono px-2 py-0.5 border border-white/30 text-white">
             {{ vital.score }}
           </span>
         </div>

@@ -14,10 +14,10 @@
             ⚡
           </div>
           <div>
-            <h1 class="text-xl font-normal tracking-bugatti-hero uppercase text-slate-900 dark:text-white font-sans">
-              LAURA<span class="font-mono text-xs text-slate-600 dark:text-[#999999] tracking-bugatti-caps font-semibold">AUDIT</span>
+            <h1 class="text-xl font-normal tracking-laura-hero uppercase text-slate-900 dark:text-white font-sans">
+              LAURA<span class="font-mono text-xs text-slate-600 dark:text-[#999999] tracking-laura-caps font-semibold">AUDIT</span>
             </h1>
-            <span class="text-[10px] font-mono text-slate-600 dark:text-[#999999] uppercase tracking-bugatti-mono block">
+            <span class="text-[10px] font-mono text-slate-600 dark:text-[#999999] uppercase tracking-laura-mono block">
               AUTOMATED AUDITING • CORE WEB VITALS • AI AGENT ENGINE
             </span>
           </div>
@@ -26,7 +26,7 @@
         <!-- Active Inspected Target Badge -->
         <div v-if="store.currentUrl" class="hidden lg:flex items-center gap-2.5 px-4 py-1.5 border border-slate-300 dark:border-white/20 font-mono text-xs bg-slate-50 dark:bg-black">
           <span class="w-2 h-2 rounded-full bg-emerald-600 dark:bg-white animate-pulse" aria-hidden="true"></span>
-          <span class="text-slate-600 dark:text-[#999999] uppercase tracking-bugatti-mono">TARGET:</span>
+          <span class="text-slate-600 dark:text-[#999999] uppercase tracking-laura-mono">TARGET:</span>
           <span class="font-normal text-slate-900 dark:text-white uppercase tracking-wider truncate max-w-xs">{{ store.currentUrl }}</span>
           <span class="text-slate-600 dark:text-[#999999] text-[10px]">[{{ store.formFactor.toUpperCase() }}]</span>
         </div>
@@ -35,7 +35,7 @@
           <!-- Light / Dark Mode Toggle Button -->
           <button
             @click="store.toggleTheme()"
-            class="btn-bugatti-secondary flex items-center gap-2 focus-visible:ring-2 focus-visible:ring-slate-900 dark:focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-black"
+            class="btn-laura-secondary flex items-center gap-2 focus-visible:ring-2 focus-visible:ring-slate-900 dark:focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-black"
             :aria-label="`Switch to ${store.isDarkMode ? 'Light' : 'Dark'} mode`"
           >
             <span aria-hidden="true">{{ store.isDarkMode ? '☀️' : '🌙' }}</span>
@@ -45,7 +45,7 @@
           <!-- AI Agent Telemetry Button -->
           <button
             @click="store.setActiveTab('ai-agent')"
-            class="btn-bugatti-secondary flex items-center gap-2 hidden sm:flex focus-visible:ring-2 focus-visible:ring-slate-900 dark:focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-black"
+            class="btn-laura-secondary flex items-center gap-2 hidden sm:flex focus-visible:ring-2 focus-visible:ring-slate-900 dark:focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-black"
             aria-label="Navigate to AI Agent Telemetry Suite"
           >
             <span class="w-1.5 h-1.5 rounded-full bg-emerald-600 dark:bg-white" aria-hidden="true"></span>
@@ -70,7 +70,7 @@
           :aria-selected="store.activeTab === tab.id"
           :aria-controls="`panel-${tab.id}`"
           @click="store.setActiveTab(tab.id)"
-          class="px-4 py-2 uppercase tracking-bugatti-mono transition-all font-normal whitespace-nowrap focus-visible:ring-2 focus-visible:ring-slate-900 dark:focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-black rounded-sm"
+          class="px-4 py-2 uppercase tracking-laura-mono transition-all font-normal whitespace-nowrap focus-visible:ring-2 focus-visible:ring-slate-900 dark:focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-black rounded-sm"
           :class="store.activeTab === tab.id
             ? 'border-b-2 border-slate-900 text-slate-900 font-bold bg-slate-100 dark:border-white dark:text-white dark:bg-white/5'
             : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-[#999999] dark:hover:text-white dark:hover:bg-white/5'"
