@@ -1,0 +1,190 @@
+# ⚡ LauraAudit
+
+> A production-quality, AI-Agent-enabled Web Audit & Core Web Vitals Monitoring Studio built with **Vue 3**, **Pinia**, **Vite**, and **TailwindCSS**.
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-black.svg?style=for-the-badge)](LICENSE)
+[![Vue 3](https://img.shields.io/badge/Vue.js-3.4-black.svg?style=for-the-badge&logo=vuedotjs)](https://vuejs.org/)
+[![Vite](https://img.shields.io/badge/Vite-5.4-black.svg?style=for-the-badge&logo=vite)](https://vitejs.dev/)
+[![TailwindCSS](https://img.shields.io/badge/Tailwind_CSS-3.4-black.svg?style=for-the-badge&logo=tailwindcss)](https://tailwindcss.com/)
+[![Pinia](https://img.shields.io/badge/Pinia-2.1-black.svg?style=for-the-badge)](https://pinia.vuejs.org/)
+
+---
+
+## 📖 Table of Contents
+
+- [Overview](#-overview)
+- [Key Features](#-key-features)
+- [Design System & Theme Engine](#-design-system--theme-engine)
+- [Accessibility & WCAG 21 AA](#-accessibility--wcag-21-aa)
+- [AI Agent Hub & Tool Calling](#-ai-agent-hub--tool-calling)
+- [Project Architecture](#-project-architecture)
+- [Getting Started](#-getting-started)
+- [Local Lighthouse CLI Integration](#-local-lighthouse-cli-integration)
+- [License](#-license)
+
+---
+
+## 🔬 Overview
+
+**LauraAudit** is an interactive, autonomous web performance studio designed for developers, engineering teams, and AI Coding Agents. Inspired by **Google PageSpeed Insights** and **[GoogleChrome/lighthouse](https://github.com/GoogleChrome/lighthouse)**, it provides official audit scoring, deep Core Web Vitals telemetry, loading filmstrips, 1-click AI code remediation patches, historical route tracking, and side-by-side URL benchmarks.
+
+---
+
+## ✨ Key Features
+
+### 1. 🚨 Google Lighthouse Audit Suite
+- **4 Category Readouts**: Computes official 0–100 scores for **Performance**, **Accessibility**, **Best Practices**, and **SEO Indexing**.
+- **Radial Score Gauges**: SVG radial gauges with smooth number animations and explicit status markers (`OPTIMAL [90-100]`, `MARGINAL [50-89]`, `CRITICAL [0-49]`).
+
+### 2. ⚡ Core Web Vitals Telemetry Instruments
+- Detailed score distribution bars and threshold metrics for:
+  - **LCP** (Largest Contentful Paint)
+  - **INP** (Interaction to Next Paint)
+  - **CLS** (Cumulative Layout Shift)
+  - **FCP** (First Contentful Paint)
+  - **TBT** (Total Blocking Time)
+  - **TTFB** (Time to First Byte)
+
+### 3. 🎬 Visual Loading Filmstrip Timeline
+- 6-frame rendering progression timeline showing visual completion percentages from initial connection (`0.2s`) to fully interactive (`3.1s`).
+
+### 4. 💡 PageSpeed Opportunities & 1-Click AI Code Patches
+- Diagnostic accordion detailing culprit DOM nodes, wasted transfer sizes, and 1-click copyable **AI Remediation Code Snippets**.
+
+### 5. 🤖 AI Agent Integration Hub
+- **Tool Schema Exporter**: Pre-formatted JSON function calling schemas for **OpenAI GPT-4o / Gemini 1.5 Pro / Anthropic Claude**.
+- **cURL & CLI Command Generator**: Copy-pasteable cURL scripts for CI/CD automation.
+- **Autonomous Agent Simulator**: Interactive real-time log stream demonstrating autonomous agent route inspection and patch submission.
+
+### 6. 📊 Multi-URL Route Performance Tracker
+- Track historical performance shifts and LCP regression across production routes with 7-day SVG trend graphs.
+
+### 7. ⚔️ Side-by-Side Benchmark Comparator
+- Dual URL input matrix comparing performance scores, load timing deltas, and Web Vitals metrics across competitor sites.
+
+---
+
+## 🎨 Design System & Theme Engine
+
+- **Bugatti-Inspired Monochrome Austerity**: Minimalist cinema-black (`#000000`) and showroom white (`#ffffff`) typography tokens.
+- **Adaptive Light Mode ☀️ & Dark Mode 🌙**: Full support for dynamic theme switching with zero flash on page load.
+- **`localStorage` Persistence**: Your theme selection is automatically saved in `localStorage` and persists across browser refreshes.
+
+---
+
+## ♿ Accessibility & WCAG 2.1 AA
+
+- **WAI-ARIA Keyboard Navigation**: Arrow keys (`ArrowLeft`, `ArrowRight`, `Home`, `End`) supported across tablists (`role="tablist"`).
+- **Universal Focus Visible Rings**: Explicit `focus-visible:ring-2 focus-visible:ring-offset-2` styling on every button, link, and input.
+- **Non-Color Indicators**: All status indicators combine text labels (`OPTIMAL`, `MARGINAL`, `CRITICAL`) with numerical scores for screen reader clarity.
+- **Content-Matching Skeletons**: Pulse skeleton loader (`SkeletonLoader.vue`) rendered with `role="status"` and `aria-busy="true"`.
+
+---
+
+## 🤖 AI Agent Hub & Tool Calling
+
+External LLM agents can inspect websites using the included `get_lighthouse_score` tool schema:
+
+```json
+{
+  "name": "get_lighthouse_score",
+  "description": "Automated Google Lighthouse and Core Web Vitals auditor tool. Analyzes performance, LCP, INP, CLS, accessibility, and generates actionable optimization patches.",
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "The target website URL to audit (e.g. https://www.sentineltech.com/en)"
+      },
+      "formFactor": {
+        "type": "string",
+        "enum": ["desktop", "mobile"]
+      }
+    },
+    "required": ["url"]
+  }
+}
+```
+
+---
+
+## 📁 Project Architecture
+
+```
+LauraAudit/
+├── public/
+├── src/
+│   ├── components/
+│   │   ├── Navbar.vue              # Accessible header with theme toggle & tablist
+│   │   ├── HeroUrlBar.vue          # URL input hero section with device switchers
+│   │   ├── ScoreGauge.vue          # Radial SVG score gauge component
+│   │   ├── WebVitalsGrid.vue       # Core Web Vitals metric cards
+│   │   ├── FilmstripView.vue       # Loading progression filmstrip
+│   │   ├── OpportunitiesList.vue   # PageSpeed opportunities & AI code patches
+│   │   ├── AIAgentHub.vue          # AI Agent tool schema & log stream simulator
+│   │   ├── MonitoringHistory.vue   # Multi-route tracker table & SVG trend graph
+│   │   ├── BenchmarkView.vue       # Side-by-side URL comparator
+│   │   └── SkeletonLoader.vue      # Accessible pulse skeleton loader
+│   ├── services/
+│   │   └── lighthouseEngine.js     # Lighthouse API & diagnostic calculator
+│   ├── stores/
+│   │   └── lighthouseStore.js      # Pinia state store with localStorage theme engine
+│   ├── App.vue                     # Main layout & tab panel views
+│   ├── main.js                     # Vue app entrypoint
+│   └── style.css                   # Tailwind directives & design system utilities
+├── LICENSE                         # MIT License
+├── README.md                       # Comprehensive project documentation
+├── package.json                    # Dependencies & build scripts
+├── tailwind.config.js              # Tailwind CSS design tokens
+└── vite.config.js                  # Vite configuration
+```
+
+---
+
+## 🚀 Getting Started
+
+### Prerequisites
+- Node.js v18+ or v24+
+- npm / yarn / pnpm
+
+### 1. Installation
+```bash
+# Clone repository
+git clone https://github.com/barayuda/LauraAudit.git
+cd LauraAudit
+
+# Install dependencies
+npm install
+```
+
+### 2. Run Development Server
+```bash
+npm run dev
+```
+Open **`http://127.0.0.1:3000`** in your browser.
+
+### 3. Production Build
+```bash
+# Compile production bundle
+npm run build
+
+# Preview production build
+npm run preview
+```
+
+---
+
+## 💻 Local Lighthouse CLI Integration
+
+The system natively supports executing audits via the local Chrome Lighthouse CLI:
+
+```bash
+# Run a local headless Chrome audit with official Lighthouse CLI v13.4.1:
+npx lighthouse https://www.sentineltech.com/en --output=json --output-path=./report.json --preset=desktop
+```
+
+---
+
+## 📄 License
+
+This project is licensed under the **MIT License** - see the [LICENSE](LICENSE) file for details.
