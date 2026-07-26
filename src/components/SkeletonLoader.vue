@@ -1,12 +1,12 @@
 <template>
-  <div class="flex flex-col gap-6 font-mono bugatti-scanning relative" role="status" aria-busy="true" aria-label="Executing Bugatti Lighthouse Audit Telemetry">
-    <span class="sr-only">Running Bugatti Lighthouse audit telemetry...</span>
+  <div class="flex flex-col gap-6 font-mono bugatti-scanning relative" role="status" aria-busy="true" aria-label="Executing LauraAudit Lighthouse Audit Telemetry">
+    <span class="sr-only">Running LauraAudit Lighthouse audit telemetry...</span>
 
     <!-- Top Status Banner -->
     <div class="p-4 bg-black border border-white/30 flex items-center justify-between flex-wrap gap-2 text-xs">
       <div class="flex items-center gap-3">
         <span class="w-2 h-2 rounded-full bg-white animate-ping"></span>
-        <span class="text-white font-bold uppercase tracking-bugatti-mono">EXECUTING BUGATTI LIGHTHOUSE AUDIT TELEMETRY...</span>
+        <span class="text-white font-bold uppercase tracking-bugatti-mono">EXECUTING LAURAAUDIT LIGHTHOUSE AUDIT TELEMETRY...</span>
       </div>
       <span class="text-[#999999]">FORM FACTOR: {{ formFactor.toUpperCase() }} | STAGE: EXTRACTING DOM METRICS</span>
     </div>

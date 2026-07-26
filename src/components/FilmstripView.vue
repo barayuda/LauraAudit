@@ -3,7 +3,7 @@
     <div class="flex items-center justify-between flex-wrap gap-2 border-b border-white/10 pb-3">
       <div>
         <h4 class="text-sm font-normal uppercase tracking-bugatti-caps text-white font-sans">VISUAL FILMSTRIP TELEMETRY</h4>
-        <span class="text-xs text-[#999999]">Page rendering progression captured during Bugatti Lighthouse execution</span>
+        <span class="text-xs text-[#999999]">Page rendering progression captured during LauraAudit Lighthouse execution</span>
       </div>
       <span class="px-3 py-1 text-xs uppercase tracking-bugatti-mono border border-white/30 text-white">
         100% VISUAL COMPLETE @ 3.1S
