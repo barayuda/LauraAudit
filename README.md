@@ -106,6 +106,12 @@ External LLM agents can inspect websites using the included `get_lighthouse_scor
 }
 ```
 
+That schema in the SPA is a UI mock. For a real agent to actually improve a
+site's Lighthouse score, see **[`mcp-server/`](mcp-server/README.md)** — a
+local MCP server that runs genuine headless-Chrome Lighthouse audits and
+exposes them (plus a guarded file-patch tool) to Claude Code or any other
+MCP-aware agent.
+
 ---
 
 ## 📁 Project Architecture
@@ -132,9 +138,17 @@ LauraAudit/
 │   ├── App.vue                     # Main layout & tab panel views
 │   ├── main.js                     # Vue app entrypoint
 │   └── style.css                   # Tailwind directives & design system utilities
+├── mcp-server/                     # Local MCP server: real Lighthouse audits + patch tool for AI agents
+│   ├── src/
+│   │   ├── server.js               # MCP tool registration & stdio transport
+│   │   ├── lighthouseRunner.js     # Real headless-Chrome Lighthouse audit runner
+│   │   ├── patch.js                # Guarded dry-run/confirm file patch tool
+│   │   └── history.js              # Local JSON audit history store
+│   └── README.md                   # Setup & Claude Code registration instructions
 ├── LICENSE                         # MIT License
 ├── README.md                       # Comprehensive project documentation
 ├── package.json                    # Dependencies & build scripts
+├── pnpm-workspace.yaml             # pnpm workspace (root app + mcp-server)
 ├── tailwind.config.js              # Tailwind CSS design tokens
 └── vite.config.js                  # Vite configuration
 ```

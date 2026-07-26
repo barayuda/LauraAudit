@@ -1,3 +1,7 @@
+packages:
+  - '.'
+  - 'mcp-server'
+
 allowBuilds:
   esbuild: true
   vue-demi: true

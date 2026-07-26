@@ -38,3 +38,10 @@ Thumbs.db
 
 # Claude Code
 CLAUDE.md
+
+# MCP server local audit history
+mcp-server/.data/
+
+# Stray chrome-launcher temp profile dirs (seen created in repo root during audits)
+lighthouse.*/
+C:*/

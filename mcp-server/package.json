@@ -1,0 +1,20 @@
+{
+  "name": "@lauraaudit/mcp-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "MCP server exposing real Lighthouse audits and safe repo-patch tools to AI agents pairing on LauraAudit performance fixes.",
+  "bin": {
+    "lauraaudit-mcp": "./src/server.js"
+  },
+  "scripts": {
+    "start": "node src/server.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.7.0",
+    "chrome-launcher": "^1.1.2",
+    "diff": "^7.0.0",
+    "lighthouse": "^13.4.1",
+    "zod": "^3.22.4"
+  }
+}
