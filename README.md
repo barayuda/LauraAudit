@@ -176,13 +176,21 @@ cd LauraAudit
 pnpm install
 ```
 
-### 2. Run Development Server
+### 2. Configure Live PageSpeed Insights (optional)
+Without an API key, live audits share Google's small, global unauthenticated quota and fall back to simulated local telemetry once it's exhausted (you'll see a "FALLBACK DATA" banner in the UI). For reliable live audits, get a free key from the [PageSpeed Insights API](https://developers.google.com/speed/docs/insights/v5/get-started) in Google Cloud Console, then set it as an env var:
+
+```bash
+cp .env.example .env
+# edit .env and set VITE_PAGESPEED_API_KEY=your-key-here
+```
+
+### 3. Run Development Server
 ```bash
 pnpm dev
 ```
 Open **`http://127.0.0.1:14024`** in your browser.
 
-### 3. Production Build
+### 4. Production Build
 ```bash
 # Compile production bundle
 pnpm build

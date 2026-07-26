@@ -45,7 +45,8 @@ export class LighthouseEngine {
 
     // 1. Try Live Google PageSpeed Insights API
     try {
-      const apiUrl = `https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=${encodeURIComponent(cleanUrl)}&strategy=${strategy}&category=performance&category=accessibility&category=best-practices&category=seo`;
+      const apiKey = import.meta.env.VITE_PAGESPEED_API_KEY;
+      const apiUrl = `https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=${encodeURIComponent(cleanUrl)}&strategy=${strategy}&category=performance&category=accessibility&category=best-practices&category=seo${apiKey ? `&key=${encodeURIComponent(apiKey)}` : ''}`;
 
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 6000); // 6s timeout for fast response
