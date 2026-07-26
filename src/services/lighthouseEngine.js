@@ -3,6 +3,35 @@
  * Supports both Live Google PageSpeed Insights / Lighthouse Engine & Instant Telemetry Mode.
  */
 
+// Lighthouse's real (experimental) "Agentic Browsing" category audits, in the same
+// order as its auditRefs. Score is a pass-ratio, not a weighted 0-100 (categoryScoreDisplayMode
+// is "fraction" upstream), and webmcp-* audits report notApplicable rather than failing on
+// pages/Chrome versions without the WebMCP origin trial enabled.
+const AGENTIC_BROWSING_AUDITS = [
+  { id: 'llms-txt', title: 'llms.txt follows recommendations', group: 'discoverability' },
+  { id: 'agent-accessibility-tree', title: 'Accessibility tree is well-formed', group: 'agent-accessibility' },
+  { id: 'cumulative-layout-shift', title: 'Layout is stable for agent interaction', group: 'stability' },
+  { id: 'webmcp-registered-tools', title: 'WebMCP tools registered', group: 'webmcp' },
+  { id: 'webmcp-form-coverage', title: 'WebMCP form coverage', group: 'webmcp' },
+  { id: 'webmcp-schema-validity', title: 'WebMCP schemas are valid', group: 'webmcp' },
+];
+
+function summarizeAgenticChecks(checks) {
+  const applicable = checks.filter((c) => c.status !== 'not_applicable');
+  const passed = applicable.filter((c) => c.status === 'passed');
+  return {
+    available: true,
+    summary: applicable.length
+      ? `${passed.length} of ${applicable.length} applicable checks passed`
+      : 'No applicable checks detected for this page',
+    passed: passed.length,
+    applicable: applicable.length,
+    total: checks.length,
+    checks,
+    note: 'WebMCP tool/schema/form checks require Chrome 150+ with the WebMCP origin trial enabled — on other Chrome versions they report as not applicable rather than failing.',
+  };
+}
+
 export class LighthouseEngine {
   /**
    * Run audit for target URL & Form Factor (desktop | mobile)
@@ -54,6 +83,51 @@ export class LighthouseEngine {
       seo: seoScore
     };
 
+    const agenticBrowsing = summarizeAgenticChecks([
+      {
+        id: 'llms-txt',
+        title: 'llms.txt follows recommendations',
+        group: 'discoverability',
+        status: isSentinel ? 'passed' : 'failed',
+        description: 'A Markdown file at the domain root (with at least one H1) that tells AI agents how you want your site crawled or used.'
+      },
+      {
+        id: 'agent-accessibility-tree',
+        title: 'Accessibility tree is well-formed',
+        group: 'agent-accessibility',
+        status: 'passed',
+        description: 'Programmatic names, valid role hierarchies, and visible content in the accessibility tree — the "machine-eye view" of the page an agent reads.'
+      },
+      {
+        id: 'cumulative-layout-shift',
+        title: 'Layout is stable for agent interaction',
+        group: 'stability',
+        status: clsVal <= 0.1 ? 'passed' : 'failed',
+        description: 'Elements must not shift unexpectedly while an agent is attempting to read or click them.'
+      },
+      {
+        id: 'webmcp-registered-tools',
+        title: 'WebMCP tools registered',
+        group: 'webmcp',
+        status: 'not_applicable',
+        description: 'Tools registered via the WebMCP declarative or imperative API, captured over the Chrome DevTools Protocol.'
+      },
+      {
+        id: 'webmcp-form-coverage',
+        title: 'WebMCP form coverage',
+        group: 'webmcp',
+        status: 'not_applicable',
+        description: 'Forms without WebMCP annotations that AI agents may struggle to identify and fill in reliably.'
+      },
+      {
+        id: 'webmcp-schema-validity',
+        title: 'WebMCP schemas are valid',
+        group: 'webmcp',
+        status: 'not_applicable',
+        description: 'Validates that registered WebMCP tool schemas are well-formed so agents can call them correctly.'
+      }
+    ]);
+
     return {
       metadata: {
         url: cleanUrl,
@@ -68,6 +142,7 @@ export class LighthouseEngine {
 
       scores: scoreObject,
       categories: scoreObject,
+      agenticBrowsing,
 
       webVitals: [
         {
@@ -218,6 +293,25 @@ export class LighthouseEngine {
       seo: seoScore
     };
 
+    const agenticCategory = categories['agentic-browsing'];
+    const agenticBrowsing = agenticCategory
+      ? summarizeAgenticChecks(AGENTIC_BROWSING_AUDITS.map(({ id, title, group }) => {
+          const audit = audits[id];
+          const status = !audit || audit.scoreDisplayMode === 'notApplicable'
+            ? 'not_applicable'
+            : (audit.score === 1 ? 'passed' : 'failed');
+          return { id, title: audit?.title || title, group, status, description: audit?.description || '' };
+        }))
+      : {
+          available: false,
+          summary: 'Not exposed by the live PageSpeed Insights API yet',
+          passed: 0,
+          applicable: 0,
+          total: AGENTIC_BROWSING_AUDITS.length,
+          checks: [],
+          note: 'Run the LauraAudit MCP server locally for real Agentic Browsing checks (see mcp-server/).'
+        };
+
     return {
       metadata: {
         url,
@@ -230,6 +324,7 @@ export class LighthouseEngine {
       },
       scores: scoreObj,
       categories: scoreObj,
+      agenticBrowsing,
       webVitals: [
         { id: 'lcp', title: 'Largest Contentful Paint', abbr: 'LCP', value: lcpDisplay, score: 'good', weight: '25%', description: 'Good is ≤ 2.5s.' },
         { id: 'inp', title: 'Interaction to Next Paint', abbr: 'INP', value: inpDisplay, score: 'good', weight: 'Core Vitals', description: 'Good is ≤ 200ms.' },

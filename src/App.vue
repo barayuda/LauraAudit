@@ -51,6 +51,9 @@
 
             <!-- Opportunities & Diagnostics Accordion -->
             <OpportunitiesList :opportunities="store.auditResult.opportunities || []" />
+
+            <!-- Agentic Browsing (experimental) -->
+            <AgenticBrowsingPanel :data="store.auditResult.agenticBrowsing" />
           </template>
 
           <!-- Fallback if no audit result yet -->
@@ -120,6 +123,7 @@ import ScoreGauge from './components/ScoreGauge.vue';
 import WebVitalsGrid from './components/WebVitalsGrid.vue';
 import FilmstripView from './components/FilmstripView.vue';
 import OpportunitiesList from './components/OpportunitiesList.vue';
+import AgenticBrowsingPanel from './components/AgenticBrowsingPanel.vue';
 import AIAgentHub from './components/AIAgentHub.vue';
 import MonitoringHistory from './components/MonitoringHistory.vue';
 import BenchmarkView from './components/BenchmarkView.vue';

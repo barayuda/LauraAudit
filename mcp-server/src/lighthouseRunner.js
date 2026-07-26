@@ -12,6 +12,19 @@ const WEB_VITAL_AUDITS = [
   { id: 'ttfb', auditId: 'server-response-time', title: 'Time to First Byte', abbr: 'TTFB', weight: '10%' },
 ];
 
+// Lighthouse's real (experimental) "Agentic Browsing" category, in the same order as its
+// auditRefs. The webmcp-* audits report scoreDisplayMode "notApplicable" (not a failure) on
+// pages/Chrome versions without the WebMCP origin trial enabled — this is genuine Lighthouse
+// output, not a fabricated field like the rest of the mock SPA data.
+const AGENTIC_BROWSING_AUDITS = [
+  { id: 'llms-txt', title: 'llms.txt follows recommendations', group: 'discoverability' },
+  { id: 'agent-accessibility-tree', title: 'Accessibility tree is well-formed', group: 'agent-accessibility' },
+  { id: 'cumulative-layout-shift', title: 'Layout is stable for agent interaction', group: 'stability' },
+  { id: 'webmcp-registered-tools', title: 'WebMCP tools registered', group: 'webmcp' },
+  { id: 'webmcp-form-coverage', title: 'WebMCP form coverage', group: 'webmcp' },
+  { id: 'webmcp-schema-validity', title: 'WebMCP schemas are valid', group: 'webmcp' },
+];
+
 function scoreLabel(score) {
   if (score === null || score === undefined) return 'unknown';
   if (score >= 0.9) return 'good';
@@ -62,6 +75,51 @@ function extractOpportunities(audits) {
     .sort((a, b) => (b.savingsMs ?? 0) - (a.savingsMs ?? 0));
 }
 
+function extractAgenticBrowsing(lhr) {
+  const category = lhr.categories?.['agentic-browsing'];
+  if (!category) {
+    return {
+      available: false,
+      summary: 'This Lighthouse install has no agentic-browsing category',
+      passed: 0,
+      applicable: 0,
+      total: AGENTIC_BROWSING_AUDITS.length,
+      checks: [],
+      note: 'Upgrade the lighthouse dependency to a version that ships the experimental Agentic Browsing category.',
+    };
+  }
+
+  const audits = lhr.audits ?? {};
+  const checks = AGENTIC_BROWSING_AUDITS.map(({ id, title, group }) => {
+    const audit = audits[id];
+    const status = !audit || audit.scoreDisplayMode === 'notApplicable'
+      ? 'not_applicable'
+      : (audit.score === 1 ? 'passed' : 'failed');
+    return {
+      id,
+      title: audit?.title ?? title,
+      group,
+      status,
+      description: audit?.description ?? '',
+    };
+  });
+
+  const applicable = checks.filter((c) => c.status !== 'not_applicable');
+  const passed = applicable.filter((c) => c.status === 'passed');
+
+  return {
+    available: true,
+    summary: applicable.length
+      ? `${passed.length} of ${applicable.length} applicable checks passed`
+      : 'No applicable checks detected for this page',
+    passed: passed.length,
+    applicable: applicable.length,
+    total: checks.length,
+    checks,
+    note: 'WebMCP tool/schema/form checks require Chrome 150+ with the WebMCP origin trial enabled — on other Chrome versions they report as not applicable rather than failing.',
+  };
+}
+
 // Runs a real, local headless-Chrome Lighthouse audit and maps the result into
 // the same shape LauraAudit's src/services/lighthouseEngine.js already produces,
 // minus `aiPatch` fields — generating the fix is the calling agent's job, not this server's.
@@ -77,7 +135,7 @@ export async function runLighthouseAudit(url, formFactor = 'desktop') {
       port: chrome.port,
       logLevel: 'error',
       output: 'json',
-      onlyCategories: ['performance', 'accessibility', 'best-practices', 'seo'],
+      onlyCategories: ['performance', 'accessibility', 'best-practices', 'seo', 'agentic-browsing'],
       formFactor: isMobile ? 'mobile' : 'desktop',
       screenEmulation: isMobile
         ? { mobile: true, width: 412, height: 823, deviceScaleFactor: 2.625 }
@@ -110,6 +168,7 @@ export async function runLighthouseAudit(url, formFactor = 'desktop') {
       },
       scores,
       categories: scores,
+      agenticBrowsing: extractAgenticBrowsing(lhr),
       webVitals: extractWebVitals(audits),
       opportunities: extractOpportunities(audits),
     };

@@ -62,6 +62,11 @@
 ### 7. ⚔️ Side-by-Side Benchmark Comparator
 - Dual URL input matrix comparing performance scores, load timing deltas, and Web Vitals metrics across competitor sites.
 
+### 8. 🕵️ Agentic Browsing Readiness *(Experimental)*
+- Mirrors Lighthouse's new [Agentic Browsing category](https://developer.chrome.com/docs/lighthouse/agentic-browsing/scoring): pass/fail checks for `llms.txt`, agent-accessibility-tree well-formedness, layout stability, and WebMCP tool/schema/form registration — scored as a pass ratio, not 0–100.
+- WebMCP-specific checks require Chrome 150+ with the WebMCP origin trial; on other Chrome versions they correctly report as not applicable rather than failing.
+- The SPA mocks this section like the rest of its demo data; **`mcp-server/`** runs it for real via genuine headless-Chrome Lighthouse.
+
 ---
 
 ## 🎨 Design System & Theme Engine

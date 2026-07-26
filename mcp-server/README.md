@@ -13,11 +13,16 @@ other tool output.
 ## Tools
 
 - **`run_lighthouse_audit(url, formFactor)`** — launches headless Chrome,
-  runs a real Lighthouse audit, and returns scores, Core Web Vitals, and
-  improvement opportunities in the same shape as
-  `src/services/lighthouseEngine.js`. Every run is appended to a local
-  history file. Note: INP is intentionally omitted — it's a CrUX field
-  metric with no lab-run equivalent, so it's never fabricated here.
+  runs a real Lighthouse audit, and returns scores, Core Web Vitals,
+  improvement opportunities, and an **Agentic Browsing** readout (real
+  `llms.txt` / agent-accessibility-tree / layout-stability / WebMCP checks —
+  see [Chrome's docs](https://developer.chrome.com/docs/lighthouse/agentic-browsing/scoring))
+  in the same shape as `src/services/lighthouseEngine.js`. Every run is
+  appended to a local history file. Note: INP is intentionally omitted —
+  it's a CrUX field metric with no lab-run equivalent, so it's never
+  fabricated here. The WebMCP-specific checks report as not applicable
+  rather than failing unless Chrome 150+ with the WebMCP origin trial is
+  used.
 - **`list_audit_history(url?, limit?)`** — reads back previously recorded
   local audit runs, most recent first.
 - **`apply_patch(repoPath, filePath, content, confirm?)`** — previews (or,
