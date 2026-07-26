@@ -49,7 +49,8 @@ export class LighthouseEngine {
       const apiUrl = `https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=${encodeURIComponent(cleanUrl)}&strategy=${strategy}&category=performance&category=accessibility&category=best-practices&category=seo${apiKey ? `&key=${encodeURIComponent(apiKey)}` : ''}`;
 
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 6000); // 6s timeout for fast response
+      const timeoutMs = 10 * 60 * 1000; // PSI runs a full server-side Lighthouse audit per request; allow up to 10 minutes
+      const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 
       const response = await fetch(apiUrl, { signal: controller.signal });
       clearTimeout(timeoutId);
@@ -62,7 +63,7 @@ export class LighthouseEngine {
       const errorBody = await response.json().catch(() => null);
       fallbackReason = errorBody?.error?.message || `API responded with HTTP ${response.status}`;
     } catch (e) {
-      fallbackReason = e.name === 'AbortError' ? 'Live API request timed out after 6s' : e.message;
+      fallbackReason = e.name === 'AbortError' ? 'Live API request timed out after 10 minutes' : e.message;
     }
 
     console.log('Using local Lighthouse v13.4.1 telemetry engine:', fallbackReason);
