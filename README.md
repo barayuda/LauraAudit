@@ -145,7 +145,7 @@ LauraAudit/
 
 ### Prerequisites
 - Node.js v18+ or v24+
-- npm / yarn / pnpm
+- [pnpm](https://pnpm.io/) v10+
 
 ### 1. Installation
 ```bash
@@ -154,22 +154,22 @@ git clone https://github.com/barayuda/LauraAudit.git
 cd LauraAudit
 
 # Install dependencies
-npm install
+pnpm install
 ```
 
 ### 2. Run Development Server
 ```bash
-npm run dev
+pnpm dev
 ```
 Open **`http://127.0.0.1:3000`** in your browser.
 
 ### 3. Production Build
 ```bash
 # Compile production bundle
-npm run build
+pnpm build
 
 # Preview production build
-npm run preview
+pnpm preview
 ```
 
 ---
