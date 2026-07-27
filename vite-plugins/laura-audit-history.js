@@ -28,6 +28,20 @@ async function readMergedHistory() {
   return [...spaHistory, ...mcpHistory].sort((a, b) => new Date(a.fetchTime) - new Date(b.fetchTime));
 }
 
+// Serializes read-modify-write cycles onto the history file. Without this,
+// two audits finishing close together (e.g. runBenchmark's Promise.all firing
+// two recordAuditHistory POSTs at once) each open/truncate/write the file
+// independently, and their writes can interleave and corrupt the JSON.
+let writeQueue = Promise.resolve();
+function withHistoryLock(fn) {
+  const result = writeQueue.then(fn, fn);
+  writeQueue = result.then(
+    () => {},
+    () => {}
+  );
+  return result;
+}
+
 async function handleAuditHistory(req, res) {
   if (req.method === 'POST') {
     let body = '';
@@ -37,10 +51,12 @@ async function handleAuditHistory(req, res) {
     req.on('end', async () => {
       try {
         const entry = JSON.parse(body || '{}');
-        const history = await readJsonHistory(HISTORY_FILE);
-        history.push(entry);
-        await mkdir(DATA_DIR, { recursive: true });
-        await writeFile(HISTORY_FILE, JSON.stringify(history, null, 2));
+        await withHistoryLock(async () => {
+          const history = await readJsonHistory(HISTORY_FILE);
+          history.push(entry);
+          await mkdir(DATA_DIR, { recursive: true });
+          await writeFile(HISTORY_FILE, JSON.stringify(history, null, 2));
+        });
         res.statusCode = 204;
         res.end();
       } catch (err) {
