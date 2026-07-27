@@ -1,20 +1,9 @@
 <template>
   <div class="flex flex-col gap-6 font-mono">
     <!-- Header -->
-    <div class="laura-panel p-5 flex items-center justify-between flex-wrap gap-3">
-      <div>
-        <h3 class="text-sm font-normal uppercase tracking-laura-caps text-slate-900 dark:text-white font-sans">SIDE-BY-SIDE BENCHMARK COMPARATOR</h3>
-        <p class="text-xs text-slate-600 dark:text-[#999999]">Runs a real audit against both URLs (live Google PageSpeed Insights, falling back to simulated telemetry) and computes the actual score/vitals delta.</p>
-      </div>
-      <button
-        @click="runBenchmark"
-        :disabled="store.isBenchmarking || !canCompare"
-        :aria-busy="store.isBenchmarking"
-        class="btn-laura-pill"
-      >
-        <span v-if="store.isBenchmarking" class="animate-spin mr-1" aria-hidden="true">⏳</span>
-        <span>{{ store.isBenchmarking ? 'AUDITING BOTH TARGETS...' : '⚔️ EXECUTE COMPARISON' }}</span>
-      </button>
+    <div class="laura-panel p-5 flex flex-col gap-1">
+      <h3 class="text-sm font-normal uppercase tracking-laura-caps text-slate-900 dark:text-white font-sans">SIDE-BY-SIDE BENCHMARK COMPARATOR</h3>
+      <p class="text-xs text-slate-600 dark:text-[#999999]">Runs a real audit against both URLs (live Google PageSpeed Insights, falling back to simulated telemetry) and computes the actual score/vitals delta.</p>
     </div>
 
     <!-- Dual URL Controls -->
@@ -74,6 +63,19 @@
           </span>
         </div>
       </div>
+    </div>
+
+    <!-- Execute Action -->
+    <div class="flex justify-center">
+      <button
+        @click="runBenchmark"
+        :disabled="store.isBenchmarking || !canCompare"
+        :aria-busy="store.isBenchmarking"
+        class="btn-laura-pill"
+      >
+        <span v-if="store.isBenchmarking" class="animate-spin mr-1" aria-hidden="true">⏳</span>
+        <span>{{ store.isBenchmarking ? 'AUDITING BOTH TARGETS...' : '⚔️ EXECUTE COMPARISON' }}</span>
+      </button>
     </div>
 
     <!-- Comparison Table -->
