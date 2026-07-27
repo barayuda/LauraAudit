@@ -38,7 +38,7 @@ export class LighthouseEngine {
    * Attempts live Google PageSpeed API first, falling back to instant telemetry mode.
    */
   static async runAudit(url, formFactor = 'desktop', networkPreset = '4g') {
-    const cleanUrl = url || 'https://www.sentineltech.com/en';
+    const cleanUrl = url || 'https://www.nvidia.com';
     const isMobile = formFactor === 'mobile';
     const strategy = isMobile ? 'mobile' : 'desktop';
     let fallbackReason = null;
@@ -71,18 +71,17 @@ export class LighthouseEngine {
     // 2. Fallback to Local Lighthouse Engine v13.4.1 Simulator
     await new Promise(resolve => setTimeout(resolve, 800));
 
-    const isSentinel = cleanUrl.includes('sentineltech');
-    let performanceScore = isSentinel ? (isMobile ? 78 : 94) : (isMobile ? 64 : 88);
-    let accessibilityScore = isSentinel ? 96 : 91;
-    let bestPracticesScore = isSentinel ? 100 : 92;
-    let seoScore = isSentinel ? 98 : 95;
+    let performanceScore = isMobile ? 64 : 88;
+    let accessibilityScore = 91;
+    let bestPracticesScore = 92;
+    let seoScore = 95;
 
-    const lcpVal = isMobile ? (isSentinel ? 2.3 : 3.4) : (isSentinel ? 1.2 : 1.8);
-    const inpVal = isMobile ? (isSentinel ? 140 : 260) : (isSentinel ? 45 : 95);
-    const clsVal = isMobile ? (isSentinel ? 0.04 : 0.18) : (isSentinel ? 0.01 : 0.06);
-    const fcpVal = isMobile ? (isSentinel ? 1.4 : 2.2) : (isSentinel ? 0.7 : 1.1);
-    const tbtVal = isMobile ? (isSentinel ? 180 : 390) : (isSentinel ? 30 : 120);
-    const ttfbVal = isMobile ? (isSentinel ? 0.35 : 0.65) : (isSentinel ? 0.18 : 0.29);
+    const lcpVal = isMobile ? 3.4 : 1.8;
+    const inpVal = isMobile ? 260 : 95;
+    const clsVal = isMobile ? 0.18 : 0.06;
+    const fcpVal = isMobile ? 2.2 : 1.1;
+    const tbtVal = isMobile ? 390 : 120;
+    const ttfbVal = isMobile ? 0.65 : 0.29;
 
     const scoreObject = {
       performance: performanceScore,
@@ -96,7 +95,7 @@ export class LighthouseEngine {
         id: 'llms-txt',
         title: 'llms.txt follows recommendations',
         group: 'discoverability',
-        status: isSentinel ? 'passed' : 'failed',
+        status: 'failed',
         description: 'A Markdown file at the domain root (with at least one H1) that tells AI agents how you want your site crawled or used.'
       },
       {
@@ -264,12 +263,12 @@ export class LighthouseEngine {
           category: 'Performance',
           description: 'Serve images in modern compressed formats and provide responsive srcset attributes to avoid downloading over-sized assets.',
           culpritNodes: [
-            { snippet: '<img src="/hero-banner-sentinel.png" width="2400" height="1200">', size: '640 KB', wastedMs: 450 },
+            { snippet: '<img src="/hero-banner.png" width="2400" height="1200">', size: '640 KB', wastedMs: 450 },
             { snippet: '<img src="/product-card-1.png">', size: '180 KB', wastedMs: 200 }
           ],
           aiPatch: {
             title: 'Convert to WebP/AVIF with responsive srcset & fetchpriority',
-            codeSnippet: `<picture>\n  <source srcset="/hero-banner.avif" type="image/avif">\n  <source srcset="/hero-banner.webp" type="image/webp">\n  <img src="/hero-banner.jpg" alt="Sentinel Hero" loading="eager" fetchpriority="high" width="1200" height="600">\n</picture>`
+            codeSnippet: `<picture>\n  <source srcset="/hero-banner.avif" type="image/avif">\n  <source srcset="/hero-banner.webp" type="image/webp">\n  <img src="/hero-banner.jpg" alt="Hero Banner" loading="eager" fetchpriority="high" width="1200" height="600">\n</picture>`
           }
         }
       ]

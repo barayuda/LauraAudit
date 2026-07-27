@@ -169,7 +169,7 @@ const store = useLighthouseStore();
 onMounted(() => {
   store.applyTheme();
   if (!store.auditResult) {
-    store.runAudit('https://www.sentineltech.com/en', 'desktop');
+    store.runAudit(store.currentUrl, 'desktop');
   }
 });
 </script>

@@ -23,7 +23,7 @@
           v-model="urlA"
           type="text"
           class="p-3 bg-slate-50 dark:bg-black text-slate-900 dark:text-white font-mono text-xs border border-slate-300 dark:border-white/30 outline-none focus:border-slate-900 dark:focus:border-white"
-          placeholder="https://www.sentineltech.com/en"
+          placeholder="https://www.nvidia.com"
         />
       </div>
 
@@ -37,7 +37,7 @@
           v-model="urlB"
           type="text"
           class="p-3 bg-slate-50 dark:bg-black text-slate-900 dark:text-white font-mono text-xs border border-slate-300 dark:border-white/30 outline-none focus:border-slate-900 dark:focus:border-white"
-          placeholder="https://www.sentineltech.com/en/solutions"
+          placeholder="https://www.google.com"
         />
       </div>
     </div>
@@ -82,8 +82,8 @@
 <script setup>
 import { ref } from 'vue';
 
-const urlA = ref('https://www.sentineltech.com/en');
-const urlB = ref('https://www.sentineltech.com/en/solutions');
+const urlA = ref('https://www.nvidia.com');
+const urlB = ref('https://www.google.com');
 const isComparing = ref(false);
 
 const comparisonData = ref([

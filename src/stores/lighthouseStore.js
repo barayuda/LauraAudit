@@ -13,9 +13,37 @@ function getInitialTheme() {
   return true;
 }
 
+const PRESET_TARGETS_KEY = 'lighthouse_preset_targets';
+
+const DEFAULT_PRESET_TARGETS = [
+  { label: 'NVIDIA.COM', url: 'https://www.nvidia.com' },
+  { label: 'GOOGLE.COM', url: 'https://www.google.com' },
+  { label: 'MICROSOFT.COM', url: 'https://www.microsoft.com' }
+];
+
+// User-managed quick-audit shortcuts (persisted in localStorage so the
+// user's own preset list survives reloads, seeded with defaults on first run).
+function getInitialPresetTargets() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(PRESET_TARGETS_KEY));
+    if (Array.isArray(saved) && saved.length) return saved;
+  } catch {
+    // fall through to defaults on malformed/missing localStorage data
+  }
+  return DEFAULT_PRESET_TARGETS;
+}
+
+function labelFromUrl(url) {
+  try {
+    return new URL(url).hostname.replace(/^www\./, '').toUpperCase();
+  } catch {
+    return url.toUpperCase();
+  }
+}
+
 export const useLighthouseStore = defineStore('lighthouse', {
   state: () => ({
-    currentUrl: 'https://www.sentineltech.com/en',
+    currentUrl: 'https://www.nvidia.com',
     formFactor: 'desktop', // 'desktop' | 'mobile'
     networkPreset: '4g',
     isAuditing: false,
@@ -25,11 +53,14 @@ export const useLighthouseStore = defineStore('lighthouse', {
     // Persistent Theme Mode (Persisted in localStorage)
     isDarkMode: getInitialTheme(),
 
+    // User-managed preset audit targets (Persisted in localStorage)
+    presetTargets: getInitialPresetTargets(),
+
     // Monitored URLs with historical trend metrics
     monitoredUrls: [
       {
-        url: 'https://www.sentineltech.com/en',
-        name: 'Sentinel Tech Main (EN)',
+        url: 'https://www.nvidia.com',
+        name: 'NVIDIA.COM',
         category: 'Production',
         currentScores: { performance: 94, accessibility: 96, bestPractices: 100, seo: 98, lcp: '1.2s', cls: '0.01' },
         history: [
@@ -43,9 +74,9 @@ export const useLighthouseStore = defineStore('lighthouse', {
         ]
       },
       {
-        url: 'https://www.sentineltech.com/en/solutions',
-        name: 'Sentinel Solutions Portal',
-        category: 'Solutions',
+        url: 'https://www.google.com',
+        name: 'GOOGLE.COM',
+        category: 'Search',
         currentScores: { performance: 90, accessibility: 94, bestPractices: 96, seo: 96, lcp: '1.5s', cls: '0.02' },
         history: [
           { date: 'Jul 20', perf: 84, lcp: 2.1, cls: 0.05 },
@@ -70,8 +101,8 @@ export const useLighthouseStore = defineStore('lighthouse', {
 
     // Benchmark comparison URLs
     benchmarkUrls: {
-      urlA: 'https://www.sentineltech.com/en',
-      urlB: 'https://example.com/checkout',
+      urlA: 'https://www.nvidia.com',
+      urlB: 'https://www.google.com',
       resultA: null,
       resultB: null
     },
@@ -82,7 +113,7 @@ export const useLighthouseStore = defineStore('lighthouse', {
       autoFixMode: true,
       lastAgentAction: 'Generated 3 optimization patches for LCP & CLS',
       apiCallCount: 142,
-      webhookUrl: 'https://api.sentineltech.com/v1/lighthouse-agent/webhook'
+      webhookUrl: 'https://api.example.com/v1/lighthouse-agent/webhook'
     }
   }),
 
@@ -165,6 +196,23 @@ export const useLighthouseStore = defineStore('lighthouse', {
 
     setActiveTab(tab) {
       this.activeTab = tab;
+    },
+
+    addPresetTarget(rawUrl) {
+      let url = rawUrl.trim();
+      if (!url) return;
+      if (!url.startsWith('http://') && !url.startsWith('https://')) {
+        url = 'https://' + url;
+      }
+      if (this.presetTargets.some((p) => p.url === url)) return;
+
+      this.presetTargets.push({ label: labelFromUrl(url), url });
+      localStorage.setItem(PRESET_TARGETS_KEY, JSON.stringify(this.presetTargets));
+    },
+
+    removePresetTarget(url) {
+      this.presetTargets = this.presetTargets.filter((p) => p.url !== url);
+      localStorage.setItem(PRESET_TARGETS_KEY, JSON.stringify(this.presetTargets));
     }
   }
 });

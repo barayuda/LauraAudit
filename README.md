@@ -99,7 +99,7 @@ External LLM agents can inspect websites using the included `get_lighthouse_scor
     "properties": {
       "url": {
         "type": "string",
-        "description": "The target website URL to audit (e.g. https://www.sentineltech.com/en)"
+        "description": "The target website URL to audit (e.g. https://www.nvidia.com)"
       },
       "formFactor": {
         "type": "string",
@@ -218,7 +218,7 @@ The system natively supports executing audits via the local Chrome Lighthouse CL
 
 ```bash
 # Run a local headless Chrome audit with official Lighthouse CLI v13.4.1:
-npx lighthouse https://www.sentineltech.com/en --output=json --output-path=./report.json --preset=desktop
+npx lighthouse https://www.nvidia.com --output=json --output-path=./report.json --preset=desktop
 ```
 
 ---

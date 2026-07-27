@@ -106,7 +106,7 @@ const copyStatus = ref({ schema: false, cli: false });
 const currentTime = ref(new Date().toLocaleTimeString());
 
 const agentLogs = ref([
-  { time: '14:50:02', text: 'Agent initialized on target: https://www.sentineltech.com/en', type: 'info' },
+  { time: '14:50:02', text: 'Agent initialized on target: https://www.nvidia.com', type: 'info' },
   { time: '14:50:03', text: 'Audit payload received. Performance: 94/100, LCP: 1.2s', type: 'success' },
   { time: '14:50:04', text: 'Detected 2 minor render-blocking CSS files.', type: 'warn' },
   { time: '14:50:05', text: 'Optimization patch generated: preload stylesheet & defer scripts.', type: 'success' }
