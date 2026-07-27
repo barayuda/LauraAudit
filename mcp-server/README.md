@@ -85,6 +85,43 @@ Or add it directly to a project's `.mcp.json`:
 }
 ```
 
+## Install the co-working skill (recommended)
+
+Registering the tools is enough for an agent to *call* them, but the
+[`lauraaudit-agent` skill](../.claude/skills/lauraaudit-agent/SKILL.md) is
+what teaches it the actual playbook: which opportunity IDs map to which
+code fixes, how to batch changes between audits, how to remediate Agentic
+Browsing checks, and the guardrails around `apply_patch`. Copy it into
+whichever project you're improving:
+
+```bash
+cp -r /absolute/path/to/LauraAudit/.claude/skills/lauraaudit-agent \
+      /absolute/path/to/target-project/.claude/skills/
+```
+
+(or into `~/.claude/skills/` to make it available in every project.)
+
+## Example session
+
+With both the MCP server registered and the target project's own dev
+server running (e.g. `npm run dev` on `http://localhost:5173`):
+
+> **You:** Use LauraAudit to improve this project's Lighthouse
+> performance score.
+>
+> **Agent:**
+> 1. Calls `run_lighthouse_audit({ url: "http://localhost:5173", formFactor: "desktop" })` → performance 71, top opportunity `render-blocking-resources` (410ms) naming `src/main.css`.
+> 2. Reads `src/index.html` and `src/main.js` directly, adds `defer` to the
+>    non-critical `<script>` tag and a `<link rel="preload">` for the CSS.
+> 3. Calls `run_lighthouse_audit` again on the same URL → performance 89.
+> 4. Calls `compare_audits(before, after)` → `"1 category improved, 0 regressed, 3 unchanged"`.
+> 5. Reports: *"Deferred the non-critical script and preloaded the
+>    stylesheet in `index.html`. Performance went 71 → 89 (+18), LCP
+>    dropped from 2.8s to 1.6s. Everything else was unchanged."*
+
+No invented numbers at any step — every score came from an actual
+Lighthouse run, not a guess.
+
 ## Scope
 
 This is the local, single-user version. Hosting it for others to call

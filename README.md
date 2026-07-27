@@ -17,6 +17,7 @@
 - [Design System & Theme Engine](#-design-system--theme-engine)
 - [Accessibility & WCAG 21 AA](#-accessibility--wcag-21-aa)
 - [AI Agent Hub & Tool Calling](#-ai-agent-hub--tool-calling)
+- [Pairing an Agent With a Target Project](#-pairing-an-agent-with-a-target-project)
 - [Project Architecture](#-project-architecture)
 - [Getting Started](#-getting-started)
 - [Local Lighthouse CLI Integration](#-local-lighthouse-cli-integration)
@@ -132,10 +133,70 @@ through, so the button will report the analysis endpoint as unavailable.
 
 ---
 
+## 🤝 Pairing an Agent With a Target Project
+
+The MCP closed loop above is for improving **some other project you're
+actively working on** — LauraAudit's own repo isn't the thing being fixed.
+To use it there:
+
+### 1. Register the MCP server for that project
+
+From inside the target project (or anywhere, using an absolute path), add
+`lauraaudit` to its `.mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "lauraaudit": {
+      "command": "node",
+      "args": ["/absolute/path/to/LauraAudit/mcp-server/src/server.js"],
+      "env": {
+        "CHROME_PATH": "/opt/google/chrome/google-chrome"
+      }
+    }
+  }
+}
+```
+
+or run `claude mcp add lauraaudit -- node /absolute/path/to/LauraAudit/mcp-server/src/server.js`.
+See [`mcp-server/README.md`](mcp-server/README.md) for prerequisites (a real
+Chrome/Chromium install).
+
+### 2. Install the co-working skill
+
+Copy `.claude/skills/lauraaudit-agent/` from this repo into the target
+project's `.claude/skills/` directory (or into `~/.claude/skills/` to make
+it available everywhere):
+
+```bash
+cp -r /absolute/path/to/LauraAudit/.claude/skills/lauraaudit-agent \
+      /absolute/path/to/target-project/.claude/skills/
+```
+
+This teaches the agent the full audit → fix → re-audit → verify loop, an
+opportunity-ID-to-code-fix cheat sheet, Agentic Browsing remediation, and
+the guardrails around `apply_patch` — see the skill file itself for the
+complete playbook.
+
+### 3. Ask the agent to improve the project
+
+With the target project's own dev server running (e.g. `npm run dev` on
+`http://localhost:5173`), just ask: *"Use LauraAudit to improve this
+project's Lighthouse score."* The agent will audit the local URL, read the
+real opportunities, make the code changes itself, re-audit, and report a
+concrete before/after delta via `compare_audits` — no invented numbers.
+
+---
+
 ## 📁 Project Architecture
 
 ```
 LauraAudit/
+├── .claude/
+│   └── skills/
+│       └── lauraaudit-agent/    # SKILL.md: comprehensive agent playbook for pairing
+│                                 # with a target project (copy into that project's
+│                                 # .claude/skills/ or ~/.claude/skills/ to install it there)
 ├── public/
 ├── src/
 │   ├── components/
@@ -202,13 +263,30 @@ cp .env.example .env
 # edit .env and set VITE_PAGESPEED_API_KEY=your-key-here
 ```
 
-### 3. Run Development Server
+### 3. Configure the AI Agent Hub (optional)
+Without an `ANTHROPIC_API_KEY`, the "🚀 LAUNCH AUTONOMOUS AGENT" button in
+the AI Agent Hub tab reports that server-side analysis isn't configured
+rather than erroring. To enable real Claude-powered analysis of your
+audits, add a key to the same `.env` file (get one from the
+[Anthropic Console](https://console.anthropic.com/settings/keys)):
+
+```bash
+# in .env
+ANTHROPIC_API_KEY=your-key-here
+ANTHROPIC_MODEL=claude-sonnet-4-5-20250929
+```
+
+This key is read server-side only by the Vite dev/preview proxy — it is
+never bundled into the browser (unlike `VITE_PAGESPEED_API_KEY` above,
+notice it has no `VITE_` prefix on purpose).
+
+### 4. Run Development Server
 ```bash
 pnpm dev
 ```
 Open **`http://127.0.0.1:14024`** in your browser.
 
-### 4. Production Build
+### 5. Production Build
 ```bash
 # Compile production bundle
 pnpm build
