@@ -1,0 +1,110 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtemp } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import {
+  shardKeyFor,
+  readShard,
+  listShardsForDate,
+  appendEntryToShard,
+  recentDates,
+  collectRecentEntries,
+  hostnameOrNull,
+} from './historyShardStore.js';
+
+test('shardKeyFor derives date and domain from an entry', () => {
+  const key = shardKeyFor({ url: 'https://www.nvidia.com', fetchTime: '2026-07-27T06:56:15.372Z' });
+  assert.equal(key.date, '2026-07-27');
+  assert.equal(key.domain, 'www.nvidia.com');
+  assert.equal(key.relPath, path.join('2026-07-27', 'www.nvidia.com.json'));
+});
+
+test('readShard returns an empty array when the shard file does not exist', async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'laura-shard-'));
+  const entries = await readShard(dir, path.join('2026-07-27', 'nowhere.json'));
+  assert.deepEqual(entries, []);
+});
+
+test('appendEntryToShard creates the shard file and appends entries in order', async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'laura-shard-'));
+  const entry1 = { url: 'https://nvidia.com', fetchTime: '2026-07-27T06:00:00.000Z' };
+  const entry2 = { url: 'https://nvidia.com', fetchTime: '2026-07-27T07:00:00.000Z' };
+
+  await appendEntryToShard(dir, entry1);
+  await appendEntryToShard(dir, entry2);
+
+  const shard = await readShard(dir, path.join('2026-07-27', 'nvidia.com.json'));
+  assert.deepEqual(shard, [entry1, entry2]);
+});
+
+test('appendEntryToShard serializes concurrent writes to the same shard without losing entries', async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'laura-shard-'));
+  const makeEntry = (i) => ({ url: 'https://nvidia.com', fetchTime: '2026-07-27T06:00:00.000Z', i });
+
+  await Promise.all(Array.from({ length: 10 }, (_, i) => appendEntryToShard(dir, makeEntry(i))));
+
+  const shard = await readShard(dir, path.join('2026-07-27', 'nvidia.com.json'));
+  assert.equal(shard.length, 10);
+  assert.deepEqual(
+    shard.map((e) => e.i).sort((a, b) => a - b),
+    [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+  );
+});
+
+test('appendEntryToShard does not block writes to a different shard key', async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'laura-shard-'));
+  const a = { url: 'https://nvidia.com', fetchTime: '2026-07-27T06:00:00.000Z' };
+  const b = { url: 'https://microsoft.com', fetchTime: '2026-07-27T06:00:00.000Z' };
+
+  await Promise.all([appendEntryToShard(dir, a), appendEntryToShard(dir, b)]);
+
+  assert.deepEqual(await readShard(dir, path.join('2026-07-27', 'nvidia.com.json')), [a]);
+  assert.deepEqual(await readShard(dir, path.join('2026-07-27', 'microsoft.com.json')), [b]);
+});
+
+test('listShardsForDate lists shard relPaths for an existing date and [] for a missing one', async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'laura-shard-'));
+  await appendEntryToShard(dir, { url: 'https://nvidia.com', fetchTime: '2026-07-27T06:00:00.000Z' });
+  await appendEntryToShard(dir, { url: 'https://microsoft.com', fetchTime: '2026-07-27T07:00:00.000Z' });
+
+  const relPaths = (await listShardsForDate(dir, '2026-07-27')).sort();
+  assert.deepEqual(relPaths, [
+    path.join('2026-07-27', 'microsoft.com.json'),
+    path.join('2026-07-27', 'nvidia.com.json'),
+  ]);
+
+  assert.deepEqual(await listShardsForDate(dir, '2026-01-01'), []);
+});
+
+test('recentDates walks backward from a reference date, most-recent first', () => {
+  const dates = recentDates(3, new Date('2026-07-27T12:00:00.000Z'));
+  assert.deepEqual(dates, ['2026-07-27', '2026-07-26', '2026-07-25']);
+});
+
+test('collectRecentEntries merges shards across roots, sorts, and stops once limit is reached', async () => {
+  const rootA = await mkdtemp(path.join(tmpdir(), 'laura-shard-'));
+  const rootB = await mkdtemp(path.join(tmpdir(), 'laura-shard-'));
+  const now = new Date('2026-07-27T12:00:00.000Z');
+
+  await appendEntryToShard(rootA, { url: 'https://nvidia.com', fetchTime: '2026-07-27T06:00:00.000Z' });
+  await appendEntryToShard(rootB, { url: 'https://nvidia.com', fetchTime: '2026-07-27T07:00:00.000Z' });
+  await appendEntryToShard(rootA, { url: 'https://microsoft.com', fetchTime: '2026-07-26T06:00:00.000Z' });
+
+  const all = await collectRecentEntries([rootA, rootB], { dayCap: 5, now });
+  assert.equal(all.length, 3);
+  assert.deepEqual(all.map((e) => e.fetchTime), [
+    '2026-07-26T06:00:00.000Z',
+    '2026-07-27T06:00:00.000Z',
+    '2026-07-27T07:00:00.000Z',
+  ]);
+
+  const nvidiaOnly = await collectRecentEntries([rootA, rootB], { domain: 'nvidia.com', dayCap: 5, now });
+  assert.equal(nvidiaOnly.length, 2);
+  assert.ok(nvidiaOnly.every((e) => e.url === 'https://nvidia.com'));
+});
+
+test('hostnameOrNull returns the hostname for a valid URL and null otherwise', () => {
+  assert.equal(hostnameOrNull('https://www.nvidia.com/page'), 'www.nvidia.com');
+  assert.equal(hostnameOrNull('not a url'), null);
+});
