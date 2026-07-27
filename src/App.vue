@@ -53,8 +53,5 @@ const store = useLighthouseStore();
 
 onMounted(() => {
   store.applyTheme();
-  if (!store.auditResult) {
-    store.runAudit(store.currentUrl, 'desktop');
-  }
 });
 </script>
