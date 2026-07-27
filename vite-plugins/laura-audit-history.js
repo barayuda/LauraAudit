@@ -35,7 +35,17 @@ export function createAuditHistoryHandler({ spaRoot, mcpRoot, dayCap = DEFAULT_D
         const limit = Number(url.searchParams.get('limit')) || 200;
         const domain = urlFilter ? hostnameOrNull(urlFilter) : null;
 
-        const combined = await collectRecentEntries(roots, { domain, limit, dayCap });
+        // When filtering by an exact url, don't let the domain-level limit cap
+        // the pool before the exact-url filter runs: a domain can have far more
+        // entries for other pages than for the one being filtered, so capping
+        // by domain first can drop genuine matches before we ever see them.
+        // Fetch the full day-cap window for the domain instead, filter exactly,
+        // then apply limit to the filtered result.
+        const combined = await collectRecentEntries(roots, {
+          domain,
+          limit: urlFilter ? Infinity : limit,
+          dayCap,
+        });
         const filtered = urlFilter ? combined.filter((entry) => entry.url === urlFilter) : combined;
         const page = filtered.slice(-limit).reverse();
 

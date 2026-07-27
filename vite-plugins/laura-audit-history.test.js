@@ -80,6 +80,31 @@ test('GET filters by the url query param', async () => {
   assert.equal(page[0].url, 'https://nvidia.com');
 });
 
+test('GET url filter is not truncated by the domain-level limit', async () => {
+  const spaRoot = await mkdtemp(path.join(tmpdir(), 'laura-spa-'));
+  const mcpRoot = await mkdtemp(path.join(tmpdir(), 'laura-mcp-'));
+  const handle = createAuditHistoryHandler({ spaRoot, mcpRoot });
+
+  // page-a dominates the domain's history; page-b is a small minority.
+  // With limit=3, a domain-level cap applied before the exact-url filter
+  // would only ever see page-a entries and never find page-b's matches.
+  for (let i = 0; i < 5; i++) {
+    await post(handle, {
+      url: 'https://nvidia.com/page-a',
+      fetchTime: new Date(Date.now() + i * 1000).toISOString(),
+    });
+  }
+  await post(handle, { url: 'https://nvidia.com/page-b', fetchTime: new Date().toISOString() });
+
+  const getRes = await get(
+    handle,
+    `?url=${encodeURIComponent('https://nvidia.com/page-b')}&limit=3`
+  );
+  const page = JSON.parse(getRes.body);
+  assert.equal(page.length, 1);
+  assert.equal(page[0].url, 'https://nvidia.com/page-b');
+});
+
 test('GET merges entries from both roots', async () => {
   const spaRoot = await mkdtemp(path.join(tmpdir(), 'laura-spa-'));
   const mcpRoot = await mkdtemp(path.join(tmpdir(), 'laura-mcp-'));
