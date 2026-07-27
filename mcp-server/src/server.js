@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { runLighthouseAudit } from './lighthouseRunner.js';
 import { recordAudit, listAuditHistory } from './history.js';
 import { applyPatch } from './patch.js';
+import { compareAudits } from './compare.js';
 
 const server = new McpServer({
   name: 'lauraaudit-mcp',
@@ -72,6 +73,25 @@ server.tool(
   async ({ repoPath, filePath, content, confirm }) => {
     try {
       return jsonResult(await applyPatch({ repoPath, filePath, content, confirm }));
+    } catch (error) {
+      return errorResult(error);
+    }
+  },
+);
+
+server.tool(
+  'compare_audits',
+  'Compute the score and Core Web Vitals delta between two run_lighthouse_audit results ' +
+    '(e.g. a before/after pair around an apply_patch call). Purely arithmetic — does not ' +
+    're-run Lighthouse. Use this to close the audit -> patch -> re-audit loop and report ' +
+    'the real score impact of a fix.',
+  {
+    before: z.record(z.any()).describe('The full result object an earlier run_lighthouse_audit call returned'),
+    after: z.record(z.any()).describe('The full result object a later run_lighthouse_audit call returned'),
+  },
+  async ({ before, after }) => {
+    try {
+      return jsonResult(compareAudits(before, after));
     } catch (error) {
       return errorResult(error);
     }

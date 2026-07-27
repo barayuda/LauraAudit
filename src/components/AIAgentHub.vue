@@ -58,27 +58,45 @@
         </div>
       </div>
 
-      <!-- Synthetic Agent Simulator -->
+      <!-- Autonomous Agent -->
       <div class="laura-panel flex flex-col gap-3">
         <div class="flex items-center justify-between border-b border-white/10 pb-2">
-          <h4 class="text-xs font-bold uppercase tracking-laura-mono text-white">3. AGENT SIMULATOR</h4>
-          <span class="px-2 py-0.5 text-[9px] border border-white/30 text-white">INTERACTIVE SIM</span>
+          <h4 class="text-xs font-bold uppercase tracking-laura-mono text-white">3. AUTONOMOUS AGENT</h4>
+          <span class="px-2 py-0.5 text-[9px] border border-white/30 text-white">LIVE CLAUDE ANALYSIS</span>
         </div>
-        <p class="text-xs text-[#999999] font-sans">Simulate an autonomous agent inspecting your app routes, evaluating scores, and issuing patches.</p>
+        <p class="text-xs text-[#999999] font-sans">Sends the current audit's real scores & opportunities to Claude via a local proxy, and gets back genuine remediation patches.</p>
 
-        <button @click="runSimulation" :disabled="isSimulating" class="btn-laura-pill w-full">
-          <span>{{ isSimulating ? 'AGENT INSPECTING ROUTE...' : '🚀 LAUNCH AUTONOMOUS AGENT' }}</span>
+        <button @click="runAgent" :disabled="isSimulating" class="btn-laura-pill w-full">
+          <span>{{ isSimulating ? 'AGENT ANALYZING REAL AUDIT DATA...' : '🚀 LAUNCH AUTONOMOUS AGENT' }}</span>
         </button>
 
         <div class="p-3 bg-black border border-white/20 text-xs h-48 flex flex-col gap-2">
           <div class="text-[9px] text-[#999999] border-b border-white/10 pb-1 uppercase tracking-laura-mono">AGENT LOG STREAM:</div>
           <div class="flex-1 overflow-y-auto flex flex-col gap-1.5 text-[10px]">
-            <div v-for="(log, idx) in agentLogs" :key="idx" class="leading-relaxed text-white">
+            <div v-if="!agentLogs.length" class="text-[#999999]">
+              Idle. Run an audit in the Studio tab, then launch the agent for a real Claude-powered analysis of your results.
+            </div>
+            <div v-for="(log, idx) in agentLogs" :key="idx" class="leading-relaxed" :class="log.type === 'warn' ? 'text-amber-400' : 'text-white'">
               <span class="text-[#999999]">[{{ log.time }}]</span> {{ log.text }}
             </div>
             <div v-if="isSimulating" class="text-white animate-pulse">
-              <span class="text-[#999999]">[{{ currentTime }}]</span> ⏳ AGENT PROCESSING DOM NODES...
+              <span class="text-[#999999]">[{{ currentTime }}]</span> ⏳ AGENT PROCESSING...
             </div>
+          </div>
+        </div>
+
+        <div v-if="agentPatches.length" class="flex flex-col gap-2 max-h-72 overflow-y-auto">
+          <div class="text-[9px] text-[#999999] uppercase tracking-laura-mono">AGENT-GENERATED PATCHES:</div>
+          <div v-for="(patch, idx) in agentPatches" :key="idx" class="p-3 bg-black border border-white/20 flex flex-col gap-2 text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-white font-bold">{{ patch.title }}</span>
+              <button @click="copyText(patch.codeSnippet, `patch-${idx}`)" class="btn-laura-secondary !px-2 !py-0.5 text-[9px] shrink-0">
+                {{ copyStatus[`patch-${idx}`] ? 'COPIED!' : 'COPY' }}
+              </button>
+            </div>
+            <p class="text-[#999999] font-sans">{{ patch.rationale }}</p>
+            <pre class="p-2 bg-black text-white border border-white/10 overflow-x-auto"><code>{{ patch.codeSnippet }}</code></pre>
+            <span v-if="patch.projectedImpact" class="text-[10px] text-[#999999]">PROJECTED IMPACT: {{ patch.projectedImpact }}</span>
           </div>
         </div>
       </div>
@@ -105,12 +123,12 @@ const isSimulating = ref(false);
 const copyStatus = ref({ schema: false, cli: false });
 const currentTime = ref(new Date().toLocaleTimeString());
 
-const agentLogs = ref([
-  { time: '14:50:02', text: 'Agent initialized on target: https://www.nvidia.com', type: 'info' },
-  { time: '14:50:03', text: 'Audit payload received. Performance: 94/100, LCP: 1.2s', type: 'success' },
-  { time: '14:50:04', text: 'Detected 2 minor render-blocking CSS files.', type: 'warn' },
-  { time: '14:50:05', text: 'Optimization patch generated: preload stylesheet & defer scripts.', type: 'success' }
-]);
+const agentLogs = ref([]);
+const agentPatches = ref([]);
+
+function nowStr() {
+  return new Date().toLocaleTimeString();
+}
 
 function copyText(txt, key) {
   navigator.clipboard.writeText(txt);
@@ -118,24 +136,50 @@ function copyText(txt, key) {
   setTimeout(() => { copyStatus.value[key] = false; }, 2000);
 }
 
-async function runSimulation() {
+// Calls the local dev/preview proxy (vite-plugins/laura-agent-proxy.js), which forwards
+// the CURRENT audit's real scores/opportunities to Anthropic's API and returns genuine
+// analysis + patches — replacing what used to be a scripted setTimeout demo.
+async function runAgent() {
+  if (!store.auditResult) {
+    agentLogs.value = [{ time: nowStr(), text: '⚠️ Run an audit in the Studio tab first — the agent needs real data to analyze.', type: 'warn' }];
+    return;
+  }
+
   isSimulating.value = true;
-  const now = () => new Date().toLocaleTimeString();
+  agentPatches.value = [];
+  agentLogs.value = [{ time: nowStr(), text: `🤖 AGENT TRIGGERED: Requesting real analysis for ${store.currentUrl}`, type: 'info' }];
 
-  agentLogs.value.push({ time: now(), text: `🤖 AGENT TRIGGERED: Initiating deep inspection for ${store.currentUrl}`, type: 'info' });
+  try {
+    const res = await fetch('/api/agent/analyze', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        url: store.currentUrl,
+        formFactor: store.formFactor,
+        scores: store.auditResult.scores,
+        webVitals: store.auditResult.webVitals,
+        opportunities: store.auditResult.opportunities,
+        agenticBrowsing: store.auditResult.agenticBrowsing
+      })
+    });
 
-  await new Promise(r => setTimeout(r, 1000));
-  agentLogs.value.push({ time: now(), text: `🔍 Running synthetic headless Chrome audit (${store.formFactor.toUpperCase()})...`, type: 'info' });
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data.error || `Request failed (${res.status})`);
+    }
 
-  await new Promise(r => setTimeout(r, 1200));
-  agentLogs.value.push({ time: now(), text: `📊 Metrics captured: LCP=1.4s, CLS=0.01, INP=95ms. Overall Performance: 92/100`, type: 'success' });
-
-  await new Promise(r => setTimeout(r, 1000));
-  agentLogs.value.push({ time: now(), text: `💡 Agent identifying code optimization candidate: Image loading="lazy" missing on 3 product cards.`, type: 'warn' });
-
-  await new Promise(r => setTimeout(r, 1200));
-  agentLogs.value.push({ time: now(), text: `✅ Agent generated Pull Request patch #402 with score boost projection +6 points.`, type: 'success' });
-
-  isSimulating.value = false;
+    for (const log of data.logs || []) {
+      agentLogs.value.push({ time: nowStr(), text: log.text, type: log.type });
+      await new Promise(r => setTimeout(r, 350));
+    }
+    agentPatches.value = data.patches || [];
+    if (data.summary) {
+      agentLogs.value.push({ time: nowStr(), text: `📋 ${data.summary}`, type: 'success' });
+    }
+  } catch (err) {
+    agentLogs.value.push({ time: nowStr(), text: `❌ ${err.message || err}`, type: 'warn' });
+  } finally {
+    isSimulating.value = false;
+  }
 }
 </script>

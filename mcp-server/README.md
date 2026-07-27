@@ -29,6 +29,25 @@ other tool output.
   with `confirm: true`, writes) a single file inside `repoPath`. Defaults to
   a dry run that returns a unified diff. `filePath` is rejected if it would
   resolve outside `repoPath`.
+- **`compare_audits(before, after)`** — takes the two full result objects
+  returned by two `run_lighthouse_audit` calls and computes the score and
+  Core Web Vitals delta between them. Purely arithmetic, no re-auditing.
+
+## Closed-loop workflow
+
+These tools are designed to be chained by the calling agent into a full
+audit → fix → verify loop, entirely against a real running site:
+
+1. **`run_lighthouse_audit(url, formFactor)`** — get real scores and ranked
+   opportunities for the target (e.g. a local dev server URL).
+2. Read the opportunities yourself and decide what to change — the server
+   deliberately does not invent the fix for you.
+3. **`apply_patch(repoPath, filePath, content)`** (dry run) to preview the
+   diff, then again with `confirm: true` to write it.
+4. **`run_lighthouse_audit(url, formFactor)`** again on the same target to
+   capture the post-fix result.
+5. **`compare_audits(before, after)`** with the two audit results from steps
+   1 and 4 to get a concrete score/vitals delta to report back to the user.
 
 ## Prerequisites
 

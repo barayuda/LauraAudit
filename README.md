@@ -54,7 +54,7 @@
 ### 5. 🤖 AI Agent Integration Hub
 - **Tool Schema Exporter**: Pre-formatted JSON function calling schemas for **OpenAI GPT-4o / Gemini 1.5 Pro / Anthropic Claude**.
 - **cURL & CLI Command Generator**: Copy-pasteable cURL scripts for CI/CD automation.
-- **Autonomous Agent Simulator**: Interactive real-time log stream demonstrating autonomous agent route inspection and patch submission.
+- **Autonomous Agent**: Sends the current audit's real scores and opportunities to the Anthropic API via a local proxy, streaming back genuine analysis and remediation patches (requires `ANTHROPIC_API_KEY`, see below).
 
 ### 6. 📊 Multi-URL Route Performance Tracker
 - Track historical performance shifts and LCP regression across production routes with 7-day SVG trend graphs.
@@ -111,11 +111,24 @@ External LLM agents can inspect websites using the included `get_lighthouse_scor
 }
 ```
 
-That schema in the SPA is a UI mock. For a real agent to actually improve a
-site's Lighthouse score, see **[`mcp-server/`](mcp-server/README.md)** — a
-local MCP server that runs genuine headless-Chrome Lighthouse audits and
-exposes them (plus a guarded file-patch tool) to Claude Code or any other
-MCP-aware agent.
+### Two ways to pair a real agent with LauraAudit
+
+**1. MCP closed loop (audit → patch → re-audit → verify)** — see
+**[`mcp-server/`](mcp-server/README.md)**, a local MCP server exposing
+`run_lighthouse_audit`, `apply_patch`, and `compare_audits` to Claude Code or
+any other MCP-aware agent. The agent reads real Lighthouse diagnostics,
+writes the fix itself, applies it to a real repo on disk, re-audits, and
+reports a concrete before/after score delta — no invented patches, no
+guessed numbers.
+
+**2. Real analysis in the AI Agent Hub tab** — the "🚀 LAUNCH AUTONOMOUS
+AGENT" button sends the *current* audit's real scores/opportunities to a
+small local proxy (`vite-plugins/laura-agent-proxy.js`), which forwards them
+to the Anthropic API and streams back genuine analysis and remediation
+patches (not scripted demo text). Requires `ANTHROPIC_API_KEY` in `.env` (see
+`.env.example`) and only works behind `pnpm dev`/`pnpm preview` — like the
+audit history feature, a static `dist/` deploy has no server to proxy
+through, so the button will report the analysis endpoint as unavailable.
 
 ---
 
@@ -148,10 +161,12 @@ LauraAudit/
 │   │   ├── server.js               # MCP tool registration & stdio transport
 │   │   ├── lighthouseRunner.js     # Real headless-Chrome Lighthouse audit runner
 │   │   ├── patch.js                # Guarded dry-run/confirm file patch tool
+│   │   ├── compare.js              # Before/after score & Core Web Vitals delta calculator
 │   │   └── history.js              # Local JSON audit history store (merges mcp + SPA history)
 │   └── README.md                   # Setup & Claude Code registration instructions
 ├── vite-plugins/
-│   └── laura-audit-history.js      # Dev/preview middleware: SPA audits -> .data-laura/history.json
+│   ├── laura-audit-history.js      # Dev/preview middleware: SPA audits -> .data-laura/history.json
+│   └── laura-agent-proxy.js        # Dev/preview middleware: proxies AI Agent Hub to the Anthropic API
 ├── .data-laura/                    # Auto-saved SPA audit history (gitignored, created on first audit)
 ├── LICENSE                         # MIT License
 ├── README.md                       # Comprehensive project documentation
