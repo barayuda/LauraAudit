@@ -9,7 +9,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node --test"
+    "test": "node --test",
+    "migrate:history": "node scripts/migrate-history-to-shards.mjs"
   },
   "dependencies": {
     "chart.js": "^4.4.1",
