@@ -92,5 +92,6 @@ export async function collectRecentEntries(roots, { domain = null, limit = Infin
     }
     if (entries.length >= limit) break;
   }
-  return entries.sort((a, b) => new Date(a.fetchTime) - new Date(b.fetchTime));
+  const sorted = entries.sort((a, b) => new Date(a.fetchTime) - new Date(b.fetchTime));
+  return Number.isFinite(limit) ? sorted.slice(Math.max(0, sorted.length - limit)) : sorted;
 }

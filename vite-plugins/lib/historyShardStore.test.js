@@ -82,7 +82,7 @@ test('recentDates walks backward from a reference date, most-recent first', () =
   assert.deepEqual(dates, ['2026-07-27', '2026-07-26', '2026-07-25']);
 });
 
-test('collectRecentEntries merges shards across roots, sorts, and stops once limit is reached', async () => {
+test('collectRecentEntries merges shards across roots, sorts, and filters by domain', async () => {
   const rootA = await mkdtemp(path.join(tmpdir(), 'laura-shard-'));
   const rootB = await mkdtemp(path.join(tmpdir(), 'laura-shard-'));
   const now = new Date('2026-07-27T12:00:00.000Z');
@@ -102,6 +102,31 @@ test('collectRecentEntries merges shards across roots, sorts, and stops once lim
   const nvidiaOnly = await collectRecentEntries([rootA, rootB], { domain: 'nvidia.com', dayCap: 5, now });
   assert.equal(nvidiaOnly.length, 2);
   assert.ok(nvidiaOnly.every((e) => e.url === 'https://nvidia.com'));
+});
+
+test('collectRecentEntries bounds the result to limit, keeping only the most recent entries', async () => {
+  const root = await mkdtemp(path.join(tmpdir(), 'laura-shard-'));
+  const now = new Date('2026-07-27T12:00:00.000Z');
+
+  // Oldest day: a single entry that must be excluded once limit kicks in.
+  await appendEntryToShard(root, { url: 'https://aaa.com', fetchTime: '2026-07-25T06:00:00.000Z' });
+  // Middle day: TWO entries in different shards — this is the day that
+  // crosses the limit threshold, and both of its entries must still make
+  // it into the final result (the bug truncated based on raw push count,
+  // not on the actual most-recent-N after sorting).
+  await appendEntryToShard(root, { url: 'https://bbb.com', fetchTime: '2026-07-26T05:00:00.000Z' });
+  await appendEntryToShard(root, { url: 'https://ccc.com', fetchTime: '2026-07-26T06:00:00.000Z' });
+  // Most recent day: one entry.
+  await appendEntryToShard(root, { url: 'https://ddd.com', fetchTime: '2026-07-27T06:00:00.000Z' });
+
+  const limited = await collectRecentEntries([root], { limit: 2, dayCap: 5, now });
+
+  assert.equal(limited.length, 2);
+  assert.deepEqual(limited.map((e) => e.fetchTime), [
+    '2026-07-26T06:00:00.000Z',
+    '2026-07-27T06:00:00.000Z',
+  ]);
+  assert.deepEqual(limited.map((e) => e.url), ['https://ccc.com', 'https://ddd.com']);
 });
 
 test('hostnameOrNull returns the hostname for a valid URL and null otherwise', () => {
