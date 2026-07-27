@@ -1,7 +1,7 @@
 import { readFile, writeFile, rename, mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { shardKeyFor } from '../vite-plugins/lib/historyShardStore.js';
+import { shardKeyFor, readShard } from '../vite-plugins/lib/historyShardStore.js';
 
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.join(SCRIPT_DIR, '..');
@@ -41,13 +41,34 @@ export async function migrateSource({ flatFile, shardRoot }) {
 
   for (const [relPath, shardEntries] of groups) {
     const fullPath = path.join(shardRoot, relPath);
+    // Merge with whatever is already on disk at this shard path rather than
+    // blind-overwriting: the live app (appendEntryToShard) may already be
+    // writing into this exact shardRoot by the time this one-time migration
+    // runs, so a plain overwrite would silently discard those live entries.
+    const existing = await readShard(shardRoot, relPath);
+    // Dedupe by exact content so re-running this script after a crash that
+    // already wrote (some of) these same migrated entries into this shard
+    // does not re-append them — only genuinely new entries (e.g. live writes
+    // that landed since the last attempt) get added. This keeps a
+    // crash-and-rerun before the flat-file rename idempotent even though the
+    // merge above now reads shard state that a prior partial attempt may
+    // have left behind.
+    const seen = new Set(existing.map((entry) => JSON.stringify(entry)));
+    const merged = [...existing];
+    for (const entry of shardEntries) {
+      const key = JSON.stringify(entry);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      merged.push(entry);
+    }
     await mkdir(path.dirname(fullPath), { recursive: true });
-    await writeFile(fullPath, JSON.stringify(shardEntries, null, 2));
+    await writeFile(fullPath, JSON.stringify(merged, null, 2));
   }
 
   // Rename last, only after every shard write succeeds, so re-running this
   // script before that point is idempotent (same flat file in -> same
-  // shards out), and once renamed a re-run safely no-ops (ENOENT above).
+  // shards out, thanks to the dedupe above), and once renamed a re-run
+  // safely no-ops (ENOENT above).
   await rename(flatFile, `${flatFile}.migrated`);
 
   return { migrated: entries.length, shards: groups.size };
