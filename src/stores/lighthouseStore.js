@@ -47,6 +47,7 @@ export const useLighthouseStore = defineStore('lighthouse', {
     formFactor: 'desktop', // 'desktop' | 'mobile'
     networkPreset: '4g',
     isAuditing: false,
+    isBenchmarking: false,
     activeTab: 'studio', // 'studio' | 'monitoring' | 'ai-agent' | 'benchmark'
     auditResult: null,
 
@@ -99,10 +100,13 @@ export const useLighthouseStore = defineStore('lighthouse', {
       }
     ],
 
-    // Benchmark comparison URLs
+    // Benchmark comparison URLs — each target has its own independent form
+    // factor so e.g. Target A/desktop can be compared against Target B/mobile.
     benchmarkUrls: {
       urlA: 'https://www.nvidia.com',
       urlB: 'https://www.google.com',
+      formFactorA: 'desktop',
+      formFactorB: 'desktop',
       resultA: null,
       resultB: null
     },
@@ -150,19 +154,34 @@ export const useLighthouseStore = defineStore('lighthouse', {
       }
     },
 
-    async runBenchmark() {
-      this.isAuditing = true;
+    // Runs two real (or gracefully-fallback) audits in parallel — each against
+    // its own form factor — and stores both full results, so BenchmarkView can
+    // compute a genuine delta instead of showing static mock numbers regardless
+    // of which URLs/form factors were selected. Uses its own isBenchmarking flag
+    // (not isAuditing) so a benchmark run in progress doesn't paint the
+    // unrelated Studio tab's skeleton loader.
+    async runBenchmark(
+      urlA = this.benchmarkUrls.urlA,
+      urlB = this.benchmarkUrls.urlB,
+      formFactorA = this.benchmarkUrls.formFactorA,
+      formFactorB = this.benchmarkUrls.formFactorB
+    ) {
+      this.isBenchmarking = true;
+      this.benchmarkUrls.urlA = urlA;
+      this.benchmarkUrls.urlB = urlB;
+      this.benchmarkUrls.formFactorA = formFactorA;
+      this.benchmarkUrls.formFactorB = formFactorB;
       try {
         const [resA, resB] = await Promise.all([
-          LighthouseEngine.runAudit(this.benchmarkUrls.urlA, 'desktop'),
-          LighthouseEngine.runAudit(this.benchmarkUrls.urlB, 'desktop')
+          LighthouseEngine.runAudit(urlA, formFactorA, this.networkPreset),
+          LighthouseEngine.runAudit(urlB, formFactorB, this.networkPreset)
         ]);
         this.benchmarkUrls.resultA = resA;
         this.benchmarkUrls.resultB = resB;
         this.recordAuditHistory(resA);
         this.recordAuditHistory(resB);
       } finally {
-        this.isAuditing = false;
+        this.isBenchmarking = false;
       }
     },
 
