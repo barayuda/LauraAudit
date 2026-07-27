@@ -20,6 +20,19 @@ test('shardKeyFor derives date and domain from an entry', () => {
   assert.equal(key.relPath, path.join('2026-07-27', 'www.nvidia.com.json'));
 });
 
+test('shardKeyFor rejects a fetchTime that is not a valid date, closing off path traversal via relPath', () => {
+  assert.throws(() => shardKeyFor({ url: 'https://nvidia.com', fetchTime: '../../../evil' }));
+});
+
+test('shardKeyFor still returns the expected shard key for a legitimate fetchTime', () => {
+  const key = shardKeyFor({ url: 'https://nvidia.com', fetchTime: '2026-07-27T06:56:15.372Z' });
+  assert.deepEqual(key, {
+    date: '2026-07-27',
+    domain: 'nvidia.com',
+    relPath: path.join('2026-07-27', 'nvidia.com.json'),
+  });
+});
+
 test('readShard returns an empty array when the shard file does not exist', async () => {
   const dir = await mkdtemp(path.join(tmpdir(), 'laura-shard-'));
   const entries = await readShard(dir, path.join('2026-07-27', 'nowhere.json'));

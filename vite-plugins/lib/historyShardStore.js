@@ -6,7 +6,11 @@ function relPathFor(date, domain) {
 }
 
 export function shardKeyFor(entry) {
-  const date = entry.fetchTime.slice(0, 10);
+  const parsedFetchTime = new Date(entry.fetchTime);
+  if (isNaN(parsedFetchTime.getTime())) {
+    throw new Error('Invalid fetchTime: ' + entry.fetchTime);
+  }
+  const date = parsedFetchTime.toISOString().slice(0, 10);
   const domain = new URL(entry.url).hostname;
   return { date, domain, relPath: relPathFor(date, domain) };
 }
