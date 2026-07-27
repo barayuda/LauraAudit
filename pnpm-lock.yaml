@@ -20,6 +20,9 @@ importers:
       vue-chartjs:
         specifier: ^5.3.0
         version: 5.3.4(chart.js@4.5.1)(vue@3.5.40)
+      vue-router:
+        specifier: ^4.6.4
+        version: 4.6.4(vue@3.5.40)
     devDependencies:
       '@vitejs/plugin-vue':
         specifier: ^5.0.4
@@ -1565,6 +1568,11 @@ packages:
       '@vue/composition-api':
         optional: true
 
+  vue-router@4.6.4:
+    resolution: {integrity: sha512-Hz9q5sa33Yhduglwz6g9skT8OBPii+4bFn88w6J+J4MfEo4KRRpmiNG/hHHkdbRFlLBOqxN8y8gf2Fb0MTUgVg==}
+    peerDependencies:
+      vue: ^3.5.0
+
   vue@3.5.40:
     resolution: {integrity: sha512-+8PJ4SJXdn/cHGImF4CKdxlWHIN5Dkt7DoufRREM6h6uVCx2m7QxgcEQmmzyOK8A9mcafg7sFbJFYsdFVubTig==}
     peerDependencies:
@@ -3107,6 +3115,11 @@ snapshots:
 
   vue-demi@0.14.10(vue@3.5.40):
     dependencies:
+      vue: 3.5.40
+
+  vue-router@4.6.4(vue@3.5.40):
+    dependencies:
+      '@vue/devtools-api': 6.6.4
       vue: 3.5.40
 
   vue@3.5.40:

@@ -4,9 +4,8 @@
       <!-- Top Row: Monumental Branding, Active Target Badge, Theme Toggle & Telemetry Status -->
       <div class="flex items-center justify-between flex-wrap gap-4">
         <!-- Brand Header Logo -->
-        <a
-          href="#studio"
-          @click.prevent="store.setActiveTab('studio')"
+        <router-link
+          :to="{ name: 'studio' }"
           class="flex items-center gap-3.5 group rounded-md p-1 focus-visible:ring-2 focus-visible:ring-slate-900 dark:focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-black"
           aria-label="LauraAudit - Home"
         >
@@ -21,7 +20,7 @@
               AUTOMATED AUDITING • CORE WEB VITALS • AI AGENT ENGINE
             </span>
           </div>
-        </a>
+        </router-link>
 
         <!-- Active Inspected Target Badge -->
         <div v-if="store.currentUrl" class="hidden lg:flex items-center gap-2.5 px-4 py-1.5 border border-slate-300 dark:border-white/20 font-mono text-xs bg-slate-50 dark:bg-black">
@@ -61,25 +60,32 @@
         class="flex items-center gap-2 overflow-x-auto pt-3 border-t border-slate-200 dark:border-white/10 font-mono text-xs"
         @keydown="handleTabKeydown"
       >
-        <button
+        <router-link
           v-for="(tab, index) in tabs"
           :key="tab.id"
-          role="tab"
-          :id="`tab-${tab.id}`"
-          :tabindex="store.activeTab === tab.id ? 0 : -1"
-          :aria-selected="store.activeTab === tab.id"
-          :aria-controls="`panel-${tab.id}`"
-          @click="store.setActiveTab(tab.id)"
-          class="px-4 py-2 uppercase tracking-laura-mono transition-all font-normal whitespace-nowrap focus-visible:ring-2 focus-visible:ring-slate-900 dark:focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-black rounded-sm"
-          :class="store.activeTab === tab.id
-            ? 'border-b-2 border-slate-900 text-slate-900 font-bold bg-slate-100 dark:border-white dark:text-white dark:bg-white/5'
-            : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-[#999999] dark:hover:text-white dark:hover:bg-white/5'"
+          v-slot="{ href, navigate, isExactActive }"
+          :to="{ name: tab.id }"
+          custom
         >
-          <span>{{ tab.label }}</span>
-          <span v-if="tab.badge" class="ml-2 px-1.5 py-0.5 text-[9px] border border-slate-300 dark:border-white/30 text-slate-700 dark:text-white">
-            {{ tab.badge }}
-          </span>
-        </button>
+          <a
+            :href="href"
+            role="tab"
+            :id="`tab-${tab.id}`"
+            :tabindex="isExactActive ? 0 : -1"
+            :aria-selected="isExactActive"
+            :aria-controls="`panel-${tab.id}`"
+            @click="navigate"
+            class="px-4 py-2 uppercase tracking-laura-mono transition-all font-normal whitespace-nowrap focus-visible:ring-2 focus-visible:ring-slate-900 dark:focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-black rounded-sm"
+            :class="isExactActive
+              ? 'border-b-2 border-slate-900 text-slate-900 font-bold bg-slate-100 dark:border-white dark:text-white dark:bg-white/5'
+              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-[#999999] dark:hover:text-white dark:hover:bg-white/5'"
+          >
+            <span>{{ tab.label }}</span>
+            <span v-if="tab.badge" class="ml-2 px-1.5 py-0.5 text-[9px] border border-slate-300 dark:border-white/30 text-slate-700 dark:text-white">
+              {{ tab.badge }}
+            </span>
+          </a>
+        </router-link>
       </nav>
     </div>
   </header>

@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia';
 import { LighthouseEngine } from '../services/lighthouseEngine';
+import { router } from '../router';
 
 // Get initial theme preference from localStorage or OS preference
 function getInitialTheme() {
@@ -48,7 +49,6 @@ export const useLighthouseStore = defineStore('lighthouse', {
     networkPreset: '4g',
     isAuditing: false,
     isBenchmarking: false,
-    activeTab: 'studio', // 'studio' | 'monitoring' | 'ai-agent' | 'benchmark'
     auditResult: null,
 
     // Persistent Theme Mode (Persisted in localStorage)
@@ -122,7 +122,12 @@ export const useLighthouseStore = defineStore('lighthouse', {
   }),
 
   getters: {
-    currentAudit: (state) => state.auditResult
+    currentAudit: (state) => state.auditResult,
+    // Derived from the router's current route rather than stored state, so
+    // the URL is the single source of truth for which tab is active — the
+    // browser back/forward buttons, a shared link, and a hard refresh all
+    // land on the right tab for free.
+    activeTab: () => router.currentRoute.value.name
   },
 
   actions: {
@@ -214,7 +219,9 @@ export const useLighthouseStore = defineStore('lighthouse', {
     },
 
     setActiveTab(tab) {
-      this.activeTab = tab;
+      if (router.currentRoute.value.name !== tab) {
+        router.push({ name: tab });
+      }
     },
 
     addPresetTarget(rawUrl) {
