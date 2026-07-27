@@ -103,7 +103,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { useLighthouseStore } from '../stores/lighthouseStore';
 
 const store = useLighthouseStore();
@@ -153,10 +153,4 @@ function reAudit(entry) {
 }
 
 onMounted(fetchHistory);
-watch(
-  () => store.activeTab,
-  (tab) => {
-    if (tab === 'history') fetchHistory();
-  },
-);
 </script>

@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia';
 import { LighthouseEngine } from '../services/lighthouseEngine';
+import { router } from '../router';
 
 // Get initial theme preference from localStorage or OS preference
 function getInitialTheme() {
@@ -33,6 +34,29 @@ function getInitialPresetTargets() {
   return DEFAULT_PRESET_TARGETS;
 }
 
+const TRACKED_ROUTES_KEY = 'lighthouse_tracked_routes';
+
+const DEFAULT_TRACKED_ROUTES = [
+  { url: 'https://www.nvidia.com', name: 'NVIDIA.COM', category: 'Production' },
+  { url: 'https://www.google.com', name: 'GOOGLE.COM', category: 'Search' },
+  { url: 'https://www.microsoft.com', name: 'MICROSOFT.COM', category: 'Production' }
+];
+
+// Routes under long-term regression monitoring (distinct from presetTargets,
+// which are just quick-audit shortcuts) — persisted in localStorage, seeded
+// with defaults on first run. The Monitoring tab derives every score/trend it
+// shows from real recorded audit history for these URLs, not from stored
+// fake numbers, so this list only ever holds *which* URLs to track.
+function getInitialTrackedRoutes() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(TRACKED_ROUTES_KEY));
+    if (Array.isArray(saved) && saved.length) return saved;
+  } catch {
+    // fall through to defaults on malformed/missing localStorage data
+  }
+  return DEFAULT_TRACKED_ROUTES;
+}
+
 function labelFromUrl(url) {
   try {
     return new URL(url).hostname.replace(/^www\./, '').toUpperCase();
@@ -47,7 +71,7 @@ export const useLighthouseStore = defineStore('lighthouse', {
     formFactor: 'desktop', // 'desktop' | 'mobile'
     networkPreset: '4g',
     isAuditing: false,
-    activeTab: 'studio', // 'studio' | 'monitoring' | 'ai-agent' | 'benchmark'
+    isBenchmarking: false,
     auditResult: null,
 
     // Persistent Theme Mode (Persisted in localStorage)
@@ -56,53 +80,17 @@ export const useLighthouseStore = defineStore('lighthouse', {
     // User-managed preset audit targets (Persisted in localStorage)
     presetTargets: getInitialPresetTargets(),
 
-    // Monitored URLs with historical trend metrics
-    monitoredUrls: [
-      {
-        url: 'https://www.nvidia.com',
-        name: 'NVIDIA.COM',
-        category: 'Production',
-        currentScores: { performance: 94, accessibility: 96, bestPractices: 100, seo: 98, lcp: '1.2s', cls: '0.01' },
-        history: [
-          { date: 'Jul 20', perf: 88, lcp: 1.8, cls: 0.04 },
-          { date: 'Jul 21', perf: 90, lcp: 1.6, cls: 0.03 },
-          { date: 'Jul 22', perf: 91, lcp: 1.5, cls: 0.02 },
-          { date: 'Jul 23', perf: 89, lcp: 1.7, cls: 0.03 },
-          { date: 'Jul 24', perf: 93, lcp: 1.3, cls: 0.01 },
-          { date: 'Jul 25', perf: 94, lcp: 1.2, cls: 0.01 },
-          { date: 'Jul 26', perf: 94, lcp: 1.2, cls: 0.01 }
-        ]
-      },
-      {
-        url: 'https://www.google.com',
-        name: 'GOOGLE.COM',
-        category: 'Search',
-        currentScores: { performance: 90, accessibility: 94, bestPractices: 96, seo: 96, lcp: '1.5s', cls: '0.02' },
-        history: [
-          { date: 'Jul 20', perf: 84, lcp: 2.1, cls: 0.05 },
-          { date: 'Jul 22', perf: 87, lcp: 1.9, cls: 0.03 },
-          { date: 'Jul 24', perf: 89, lcp: 1.6, cls: 0.02 },
-          { date: 'Jul 26', perf: 90, lcp: 1.5, cls: 0.02 }
-        ]
-      },
-      {
-        url: 'https://example.com/checkout',
-        name: 'E-Commerce Checkout Flow',
-        category: 'Funnel',
-        currentScores: { performance: 76, accessibility: 88, bestPractices: 90, seo: 92, lcp: '2.8s', cls: '0.12' },
-        history: [
-          { date: 'Jul 20', perf: 70, lcp: 3.4, cls: 0.18 },
-          { date: 'Jul 22', perf: 72, lcp: 3.1, cls: 0.15 },
-          { date: 'Jul 24', perf: 74, lcp: 2.9, cls: 0.14 },
-          { date: 'Jul 26', perf: 76, lcp: 2.8, cls: 0.12 }
-        ]
-      }
-    ],
+    // User-managed routes under long-term monitoring (Persisted in localStorage).
+    // Their scores/trends are computed live from real audit history, not stored here.
+    trackedRoutes: getInitialTrackedRoutes(),
 
-    // Benchmark comparison URLs
+    // Benchmark comparison URLs — each target has its own independent form
+    // factor so e.g. Target A/desktop can be compared against Target B/mobile.
     benchmarkUrls: {
       urlA: 'https://www.nvidia.com',
       urlB: 'https://www.google.com',
+      formFactorA: 'desktop',
+      formFactorB: 'desktop',
       resultA: null,
       resultB: null
     },
@@ -118,7 +106,12 @@ export const useLighthouseStore = defineStore('lighthouse', {
   }),
 
   getters: {
-    currentAudit: (state) => state.auditResult
+    currentAudit: (state) => state.auditResult,
+    // Derived from the router's current route rather than stored state, so
+    // the URL is the single source of truth for which tab is active — the
+    // browser back/forward buttons, a shared link, and a hard refresh all
+    // land on the right tab for free.
+    activeTab: () => router.currentRoute.value.name
   },
 
   actions: {
@@ -150,19 +143,34 @@ export const useLighthouseStore = defineStore('lighthouse', {
       }
     },
 
-    async runBenchmark() {
-      this.isAuditing = true;
+    // Runs two real (or gracefully-fallback) audits in parallel — each against
+    // its own form factor — and stores both full results, so BenchmarkView can
+    // compute a genuine delta instead of showing static mock numbers regardless
+    // of which URLs/form factors were selected. Uses its own isBenchmarking flag
+    // (not isAuditing) so a benchmark run in progress doesn't paint the
+    // unrelated Studio tab's skeleton loader.
+    async runBenchmark(
+      urlA = this.benchmarkUrls.urlA,
+      urlB = this.benchmarkUrls.urlB,
+      formFactorA = this.benchmarkUrls.formFactorA,
+      formFactorB = this.benchmarkUrls.formFactorB
+    ) {
+      this.isBenchmarking = true;
+      this.benchmarkUrls.urlA = urlA;
+      this.benchmarkUrls.urlB = urlB;
+      this.benchmarkUrls.formFactorA = formFactorA;
+      this.benchmarkUrls.formFactorB = formFactorB;
       try {
         const [resA, resB] = await Promise.all([
-          LighthouseEngine.runAudit(this.benchmarkUrls.urlA, 'desktop'),
-          LighthouseEngine.runAudit(this.benchmarkUrls.urlB, 'desktop')
+          LighthouseEngine.runAudit(urlA, formFactorA, this.networkPreset),
+          LighthouseEngine.runAudit(urlB, formFactorB, this.networkPreset)
         ]);
         this.benchmarkUrls.resultA = resA;
         this.benchmarkUrls.resultB = resB;
         this.recordAuditHistory(resA);
         this.recordAuditHistory(resB);
       } finally {
-        this.isAuditing = false;
+        this.isBenchmarking = false;
       }
     },
 
@@ -172,6 +180,7 @@ export const useLighthouseStore = defineStore('lighthouse', {
     // history file. Silently no-ops if there's no server behind the request
     // (e.g. a static production host with no dev/preview middleware).
     recordAuditHistory(result) {
+      const vital = (id) => result.webVitals?.find((v) => v.id === id)?.value ?? null;
       fetch('/api/audit-history', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -180,6 +189,8 @@ export const useLighthouseStore = defineStore('lighthouse', {
           formFactor: result.metadata.formFactor,
           fetchTime: result.metadata.fetchTime,
           scores: result.scores,
+          lcp: vital('lcp'),
+          cls: vital('cls'),
           isLive: result.metadata.isLive,
           fallbackReason: result.metadata.fallbackReason || null,
           source: 'spa'
@@ -195,7 +206,9 @@ export const useLighthouseStore = defineStore('lighthouse', {
     },
 
     setActiveTab(tab) {
-      this.activeTab = tab;
+      if (router.currentRoute.value.name !== tab) {
+        router.push({ name: tab });
+      }
     },
 
     addPresetTarget(rawUrl) {
@@ -213,6 +226,23 @@ export const useLighthouseStore = defineStore('lighthouse', {
     removePresetTarget(url) {
       this.presetTargets = this.presetTargets.filter((p) => p.url !== url);
       localStorage.setItem(PRESET_TARGETS_KEY, JSON.stringify(this.presetTargets));
+    },
+
+    addTrackedRoute(rawUrl, category = 'Uncategorized') {
+      let url = rawUrl.trim();
+      if (!url) return;
+      if (!url.startsWith('http://') && !url.startsWith('https://')) {
+        url = 'https://' + url;
+      }
+      if (this.trackedRoutes.some((r) => r.url === url)) return;
+
+      this.trackedRoutes.push({ url, name: labelFromUrl(url), category });
+      localStorage.setItem(TRACKED_ROUTES_KEY, JSON.stringify(this.trackedRoutes));
+    },
+
+    removeTrackedRoute(url) {
+      this.trackedRoutes = this.trackedRoutes.filter((r) => r.url !== url);
+      localStorage.setItem(TRACKED_ROUTES_KEY, JSON.stringify(this.trackedRoutes));
     }
   }
 });

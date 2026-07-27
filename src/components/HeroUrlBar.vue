@@ -172,7 +172,6 @@ function confirmAddPreset() {
 
 function selectPreset(url) {
   inputUrl.value = url.replace('https://', '').replace('http://', '');
-  handleRun();
 }
 
 function handleRun() {

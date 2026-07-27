@@ -49,3 +49,6 @@ mcp-server/.data/
 # Stray chrome-launcher temp profile dirs (seen created in repo root during audits)
 lighthouse.*/
 C:*/
+
+# Design docs/specs: kept local only, never committed
+docs/
