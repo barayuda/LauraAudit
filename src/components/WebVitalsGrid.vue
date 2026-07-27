@@ -1,15 +1,15 @@
 <template>
   <div class="flex flex-col gap-4 font-mono">
     <!-- Header -->
-    <div class="flex items-center justify-between flex-wrap gap-2 border-b border-white/10 pb-3">
+    <div class="flex items-center justify-between flex-wrap gap-2 border-b border-slate-200 dark:border-white/10 pb-3">
       <div>
-        <h3 class="text-sm font-normal uppercase tracking-laura-caps text-white font-sans">CORE WEB VITALS TELEMETRY INSTRUMENTS</h3>
-        <p class="text-xs text-[#999999]">Standard PageSpeed metrics evaluated for desktop & mobile form factors.</p>
+        <h3 class="text-sm font-normal uppercase tracking-laura-caps text-slate-900 dark:text-white font-sans">CORE WEB VITALS TELEMETRY INSTRUMENTS</h3>
+        <p class="text-xs text-slate-600 dark:text-[#999999]">Standard PageSpeed metrics evaluated for desktop & mobile form factors.</p>
       </div>
-      <div class="flex items-center gap-4 text-xs text-[#999999] uppercase tracking-laura-mono">
-        <span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 bg-white"></span> OPTIMAL</span>
-        <span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 bg-[#999999]"></span> MARGINAL</span>
-        <span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 bg-white/40"></span> CRITICAL</span>
+      <div class="flex items-center gap-4 text-xs text-slate-600 dark:text-[#999999] uppercase tracking-laura-mono">
+        <span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 bg-slate-900 dark:bg-white"></span> OPTIMAL</span>
+        <span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 bg-slate-400 dark:bg-[#999999]"></span> MARGINAL</span>
+        <span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 bg-slate-200 dark:bg-white/40"></span> CRITICAL</span>
       </div>
     </div>
 

@@ -113,6 +113,7 @@ export const useLighthouseStore = defineStore('lighthouse', {
       try {
         const result = await LighthouseEngine.runAudit(url, formFactor, this.networkPreset);
         this.auditResult = result;
+        this.recordAuditHistory(result);
       } finally {
         this.isAuditing = false;
       }
@@ -127,9 +128,32 @@ export const useLighthouseStore = defineStore('lighthouse', {
         ]);
         this.benchmarkUrls.resultA = resA;
         this.benchmarkUrls.resultB = resB;
+        this.recordAuditHistory(resA);
+        this.recordAuditHistory(resB);
       } finally {
         this.isAuditing = false;
       }
+    },
+
+    // Best-effort local persistence: every SPA-run audit (live or fallback) is
+    // POSTed to the Vite dev/preview middleware, which appends it to
+    // .data-laura/history.json in the same shape mcp-server uses for its own
+    // history file. Silently no-ops if there's no server behind the request
+    // (e.g. a static production host with no dev/preview middleware).
+    recordAuditHistory(result) {
+      fetch('/api/audit-history', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          url: result.metadata.url,
+          formFactor: result.metadata.formFactor,
+          fetchTime: result.metadata.fetchTime,
+          scores: result.scores,
+          isLive: result.metadata.isLive,
+          fallbackReason: result.metadata.fallbackReason || null,
+          source: 'spa'
+        })
+      }).catch(() => {});
     },
 
     setFormFactor(ff) {

@@ -94,7 +94,8 @@ const tabs = [
   { id: 'studio', label: 'EXPLORE AUDIT & TELEMETRY', icon: '⚡' },
   { id: 'monitoring', label: 'MULTI-URL ROUTE TRACKER', icon: '📊', badge: '3 ROUTES' },
   { id: 'ai-agent', label: 'AI AGENT HUB & API', icon: '🤖', badge: 'API' },
-  { id: 'benchmark', label: 'BENCHMARK COMPARATOR', icon: '⚔️' }
+  { id: 'benchmark', label: 'BENCHMARK COMPARATOR', icon: '⚔️' },
+  { id: 'history', label: 'AUDIT HISTORY', icon: '🗂️' }
 ];
 
 function handleTabKeydown(e) {

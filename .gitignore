@@ -42,6 +42,10 @@ CLAUDE.md
 # MCP server local audit history
 mcp-server/.data/
 
+# SPA local audit history (auto-saved by the Vite dev/preview middleware,
+# merged into list_audit_history alongside mcp-server/.data/ above)
+.data-laura/
+
 # Stray chrome-launcher temp profile dirs (seen created in repo root during audits)
 lighthouse.*/
 C:*/

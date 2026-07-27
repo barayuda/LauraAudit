@@ -117,6 +117,16 @@
         >
           <BenchmarkView />
         </section>
+
+        <!-- 5. Audit History Tab -->
+        <section
+          v-show="store.activeTab === 'history'"
+          id="panel-history"
+          role="tabpanel"
+          aria-labelledby="tab-history"
+        >
+          <AuditHistoryView />
+        </section>
       </div>
     </main>
 
@@ -151,6 +161,7 @@ import AgenticBrowsingPanel from './components/AgenticBrowsingPanel.vue';
 import AIAgentHub from './components/AIAgentHub.vue';
 import MonitoringHistory from './components/MonitoringHistory.vue';
 import BenchmarkView from './components/BenchmarkView.vue';
+import AuditHistoryView from './components/AuditHistoryView.vue';
 import SkeletonLoader from './components/SkeletonLoader.vue';
 
 const store = useLighthouseStore();

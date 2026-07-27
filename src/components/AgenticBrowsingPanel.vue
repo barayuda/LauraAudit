@@ -1,14 +1,14 @@
 <template>
   <div class="flex flex-col gap-4 font-mono">
     <!-- Header -->
-    <div class="flex items-center justify-between flex-wrap gap-3 border-b border-white/10 pb-3">
+    <div class="flex items-center justify-between flex-wrap gap-3 border-b border-slate-200 dark:border-white/10 pb-3">
       <div>
-        <h3 class="text-sm font-normal uppercase tracking-laura-caps text-white font-sans">
-          AGENTIC BROWSING <span class="text-[#999999]">[EXPERIMENTAL]</span>
+        <h3 class="text-sm font-normal uppercase tracking-laura-caps text-slate-900 dark:text-white font-sans">
+          AGENTIC BROWSING <span class="text-slate-500 dark:text-[#999999]">[EXPERIMENTAL]</span>
         </h3>
-        <p class="text-xs text-[#999999]">How well this page can be read and operated by an AI browsing agent (WebMCP, agent-accessibility, llms.txt).</p>
+        <p class="text-xs text-slate-600 dark:text-[#999999]">How well this page can be read and operated by an AI browsing agent (WebMCP, agent-accessibility, llms.txt).</p>
       </div>
-      <span class="text-[10px] uppercase tracking-laura-mono px-2.5 py-0.5 border border-white/30 text-white">
+      <span class="text-[10px] uppercase tracking-laura-mono px-2.5 py-0.5 border border-slate-300 dark:border-white/30 text-slate-900 dark:text-white">
         {{ data.summary }}
       </span>
     </div>

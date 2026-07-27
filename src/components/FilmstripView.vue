@@ -1,11 +1,11 @@
 <template>
   <div class="laura-panel flex flex-col gap-4 font-mono">
-    <div class="flex items-center justify-between flex-wrap gap-2 border-b border-white/10 pb-3">
+    <div class="flex items-center justify-between flex-wrap gap-2 border-b border-slate-200 dark:border-white/10 pb-3">
       <div>
-        <h4 class="text-sm font-normal uppercase tracking-laura-caps text-white font-sans">VISUAL FILMSTRIP TELEMETRY</h4>
-        <span class="text-xs text-[#999999]">Page rendering progression captured during LauraAudit Lighthouse execution</span>
+        <h4 class="text-sm font-normal uppercase tracking-laura-caps text-slate-900 dark:text-white font-sans">VISUAL FILMSTRIP TELEMETRY</h4>
+        <span class="text-xs text-slate-600 dark:text-[#999999]">Page rendering progression captured during LauraAudit Lighthouse execution</span>
       </div>
-      <span class="px-3 py-1 text-xs uppercase tracking-laura-mono border border-white/30 text-white">
+      <span class="px-3 py-1 text-xs uppercase tracking-laura-mono border border-slate-300 dark:border-white/30 text-slate-900 dark:text-white">
         100% VISUAL COMPLETE @ 3.1S
       </span>
     </div>
@@ -35,10 +35,10 @@
             {{ frame.percent }}%
           </span>
         </div>
-        <span class="px-3 py-0.5 border border-white/20 text-xs text-white">
+        <span class="px-3 py-0.5 border border-slate-300 dark:border-white/20 text-xs text-slate-900 dark:text-white">
           {{ frame.time }}
         </span>
-        <span class="text-[10px] text-[#999999] text-center font-sans tracking-wide line-clamp-1">
+        <span class="text-[10px] text-slate-500 dark:text-[#999999] text-center font-sans tracking-wide line-clamp-1">
           {{ frame.label }}
         </span>
       </div>

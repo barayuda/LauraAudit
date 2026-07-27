@@ -3,8 +3,8 @@
     <!-- Header -->
     <div class="laura-panel p-5 flex items-center justify-between flex-wrap gap-3">
       <div>
-        <h3 class="text-sm font-normal uppercase tracking-laura-caps text-white font-sans">MULTI-URL ROUTE TELEMETRY MONITORING</h3>
-        <p class="text-xs text-[#999999]">Track historical Lighthouse score trends, LCP shifts, and regression alerts across all project routes.</p>
+        <h3 class="text-sm font-normal uppercase tracking-laura-caps text-slate-900 dark:text-white font-sans">MULTI-URL ROUTE TELEMETRY MONITORING</h3>
+        <p class="text-xs text-slate-600 dark:text-[#999999]">Track historical Lighthouse score trends, LCP shifts, and regression alerts across all project routes.</p>
       </div>
       <div class="flex gap-2 text-xs">
         <button
@@ -12,7 +12,8 @@
           :key="range"
           @click="selectedRange = range"
           class="btn-laura-secondary text-[11px]"
-          :class="{ '!text-white !border-white bg-white/10': selectedRange === range }"
+          :class="{ 'btn-laura-secondary-active': selectedRange === range }"
+          :aria-pressed="selectedRange === range"
         >
           {{ range }}
         </button>
@@ -21,9 +22,9 @@
 
     <!-- Routes Table -->
     <div class="laura-panel p-5 flex flex-col gap-4">
-      <div class="flex items-center justify-between border-b border-white/10 pb-3">
-        <h4 class="text-xs uppercase tracking-laura-mono text-white font-bold">MONITORED ROUTES & RECENT AUDITS</h4>
-        <span class="px-2.5 py-0.5 text-xs uppercase tracking-laura-mono border border-white/30 text-white">
+      <div class="flex items-center justify-between border-b border-slate-200 dark:border-white/10 pb-3">
+        <h4 class="text-xs uppercase tracking-laura-mono text-slate-900 dark:text-white font-bold">MONITORED ROUTES & RECENT AUDITS</h4>
+        <span class="px-2.5 py-0.5 text-xs uppercase tracking-laura-mono border border-slate-300 dark:border-white/30 text-slate-900 dark:text-white">
           3 ACTIVE TRACKERS
         </span>
       </div>
@@ -31,7 +32,7 @@
       <div class="overflow-x-auto">
         <table class="w-full text-left text-xs border-collapse">
           <thead>
-            <tr class="border-b border-white/20 text-[#999999] uppercase tracking-laura-mono text-[10px]">
+            <tr class="border-b border-slate-200 dark:border-white/20 text-slate-500 dark:text-[#999999] uppercase tracking-laura-mono text-[10px]">
               <th class="p-3">Target Route</th>
               <th class="p-3">Category</th>
               <th class="p-3">Perf Score</th>
@@ -46,33 +47,33 @@
               v-for="(item, idx) in store.monitoredUrls"
               :key="idx"
               @click="selectedUrlIndex = idx"
-              class="border-b border-white/10 cursor-pointer transition-colors hover:bg-white/5"
-              :class="{ 'bg-white/10 border-l-2 border-white': selectedUrlIndex === idx }"
+              class="border-b border-slate-100 dark:border-white/10 cursor-pointer transition-colors hover:bg-slate-50 dark:hover:bg-white/5"
+              :class="{ 'bg-slate-100 border-l-2 border-slate-900 dark:bg-white/10 dark:border-white': selectedUrlIndex === idx }"
             >
               <td class="p-3">
                 <div class="flex flex-col">
-                  <span class="font-normal text-white font-sans text-sm tracking-wider uppercase">{{ item.name }}</span>
-                  <span class="text-[10px] text-[#999999]">{{ item.url }}</span>
+                  <span class="font-normal text-slate-900 dark:text-white font-sans text-sm tracking-wider uppercase">{{ item.name }}</span>
+                  <span class="text-[10px] text-slate-500 dark:text-[#999999]">{{ item.url }}</span>
                 </div>
               </td>
               <td class="p-3">
-                <span class="px-2 py-0.5 border border-white/30 text-white text-[10px] uppercase tracking-wider">
+                <span class="px-2 py-0.5 border border-slate-300 dark:border-white/30 text-slate-900 dark:text-white text-[10px] uppercase tracking-wider">
                   {{ item.category }}
                 </span>
               </td>
               <td class="p-3">
-                <span class="px-2.5 py-1 border border-white/40 text-white text-xs font-bold">
+                <span class="px-2.5 py-1 border border-slate-400 dark:border-white/40 text-slate-900 dark:text-white text-xs font-bold">
                   {{ item.currentScores.performance }}/100
                 </span>
               </td>
-              <td class="p-3 text-white font-bold">{{ item.currentScores.lcp }}</td>
-              <td class="p-3 text-white font-bold">{{ item.currentScores.cls }}</td>
+              <td class="p-3 text-slate-900 dark:text-white font-bold">{{ item.currentScores.lcp }}</td>
+              <td class="p-3 text-slate-900 dark:text-white font-bold">{{ item.currentScores.cls }}</td>
               <td class="p-3">
                 <div class="flex items-end gap-1 h-5 w-16">
                   <div
                     v-for="(h, hIdx) in item.history"
                     :key="hIdx"
-                    class="flex-1 bg-white"
+                    class="flex-1 bg-slate-900 dark:bg-white"
                     :style="{ height: (h.perf - 50) * 2 + '%', opacity: h.perf >= 90 ? 1 : 0.4 }"
                   ></div>
                 </div>
@@ -90,12 +91,12 @@
 
     <!-- Trend Detail Graph -->
     <div class="laura-panel p-5 flex flex-col gap-4" v-if="activeRouteData">
-      <div class="flex items-center justify-between flex-wrap gap-2 border-b border-white/10 pb-3">
+      <div class="flex items-center justify-between flex-wrap gap-2 border-b border-slate-200 dark:border-white/10 pb-3">
         <div>
-          <h4 class="text-sm uppercase tracking-laura-caps text-white font-sans">HISTORICAL TELEMETRY SHIFT: {{ activeRouteData.name }}</h4>
-          <span class="text-xs text-[#999999]">{{ activeRouteData.url }}</span>
+          <h4 class="text-sm uppercase tracking-laura-caps text-slate-900 dark:text-white font-sans">HISTORICAL TELEMETRY SHIFT: {{ activeRouteData.name }}</h4>
+          <span class="text-xs text-slate-500 dark:text-[#999999]">{{ activeRouteData.url }}</span>
         </div>
-        <span class="px-3 py-1 border border-white text-white text-xs font-bold uppercase tracking-laura-mono">
+        <span class="px-3 py-1 border border-slate-900 dark:border-white text-slate-900 dark:text-white text-xs font-bold uppercase tracking-laura-mono">
           📈 +6 SCORE BOOST (LAST 7 DAYS)
         </span>
       </div>

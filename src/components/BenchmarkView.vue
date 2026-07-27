@@ -3,8 +3,8 @@
     <!-- Header -->
     <div class="laura-panel p-5 flex items-center justify-between flex-wrap gap-3">
       <div>
-        <h3 class="text-sm font-normal uppercase tracking-laura-caps text-white font-sans">SIDE-BY-SIDE BENCHMARK COMPARATOR</h3>
-        <p class="text-xs text-[#999999]">Compare performance telemetry scores, Web Vitals, and load timing deltas across competing URLs.</p>
+        <h3 class="text-sm font-normal uppercase tracking-laura-caps text-slate-900 dark:text-white font-sans">SIDE-BY-SIDE BENCHMARK COMPARATOR</h3>
+        <p class="text-xs text-slate-600 dark:text-[#999999]">Compare performance telemetry scores, Web Vitals, and load timing deltas across competing URLs.</p>
       </div>
       <button @click="runBenchmark" :disabled="isComparing" class="btn-laura-pill">
         <span>{{ isComparing ? 'COMPARING TELEMETRY...' : '⚔️ EXECUTE COMPARISON' }}</span>
@@ -15,28 +15,28 @@
     <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
       <!-- Target A -->
       <div class="laura-panel p-4 flex flex-col gap-3">
-        <div class="flex items-center justify-between border-b border-white/10 pb-2">
-          <span class="text-xs font-bold uppercase tracking-laura-mono text-white">TARGET A [PRIMARY]</span>
-          <span class="px-2 py-0.5 text-[10px] border border-white text-white">FORM FACTOR: DESKTOP</span>
+        <div class="flex items-center justify-between border-b border-slate-200 dark:border-white/10 pb-2">
+          <span class="text-xs font-bold uppercase tracking-laura-mono text-slate-900 dark:text-white">TARGET A [PRIMARY]</span>
+          <span class="px-2 py-0.5 text-[10px] border border-slate-900 dark:border-white text-slate-900 dark:text-white">FORM FACTOR: DESKTOP</span>
         </div>
         <input
           v-model="urlA"
           type="text"
-          class="p-3 bg-black text-white font-mono text-xs border border-white/30 outline-none focus:border-white"
+          class="p-3 bg-slate-50 dark:bg-black text-slate-900 dark:text-white font-mono text-xs border border-slate-300 dark:border-white/30 outline-none focus:border-slate-900 dark:focus:border-white"
           placeholder="https://www.sentineltech.com/en"
         />
       </div>
 
       <!-- Target B -->
       <div class="laura-panel p-4 flex flex-col gap-3">
-        <div class="flex items-center justify-between border-b border-white/10 pb-2">
-          <span class="text-xs font-bold uppercase tracking-laura-mono text-white">TARGET B [BENCHMARK]</span>
-          <span class="px-2 py-0.5 text-[10px] border border-white/30 text-white">FORM FACTOR: DESKTOP</span>
+        <div class="flex items-center justify-between border-b border-slate-200 dark:border-white/10 pb-2">
+          <span class="text-xs font-bold uppercase tracking-laura-mono text-slate-900 dark:text-white">TARGET B [BENCHMARK]</span>
+          <span class="px-2 py-0.5 text-[10px] border border-slate-300 dark:border-white/30 text-slate-900 dark:text-white">FORM FACTOR: DESKTOP</span>
         </div>
         <input
           v-model="urlB"
           type="text"
-          class="p-3 bg-black text-white font-mono text-xs border border-white/30 outline-none focus:border-white"
+          class="p-3 bg-slate-50 dark:bg-black text-slate-900 dark:text-white font-mono text-xs border border-slate-300 dark:border-white/30 outline-none focus:border-slate-900 dark:focus:border-white"
           placeholder="https://www.sentineltech.com/en/solutions"
         />
       </div>
@@ -44,9 +44,9 @@
 
     <!-- Comparison Table -->
     <div class="laura-panel p-5 flex flex-col gap-4">
-      <div class="flex items-center justify-between border-b border-white/10 pb-3">
-        <h4 class="text-xs uppercase tracking-laura-mono text-white font-bold">TELEMETRY DELTA MATRIX</h4>
-        <span class="px-2.5 py-0.5 text-xs uppercase tracking-laura-mono border border-white/30 text-white">
+      <div class="flex items-center justify-between border-b border-slate-200 dark:border-white/10 pb-3">
+        <h4 class="text-xs uppercase tracking-laura-mono text-slate-900 dark:text-white font-bold">TELEMETRY DELTA MATRIX</h4>
+        <span class="px-2.5 py-0.5 text-xs uppercase tracking-laura-mono border border-slate-300 dark:border-white/30 text-slate-900 dark:text-white">
           WINNER: TARGET A (+6 PERF PTS)
         </span>
       </div>
@@ -54,7 +54,7 @@
       <div class="overflow-x-auto">
         <table class="w-full text-left text-xs border-collapse">
           <thead>
-            <tr class="border-b border-white/20 text-[#999999] uppercase tracking-laura-mono text-[10px]">
+            <tr class="border-b border-slate-200 dark:border-white/20 text-slate-500 dark:text-[#999999] uppercase tracking-laura-mono text-[10px]">
               <th class="p-3">Telemetry Metric</th>
               <th class="p-3">Target A Score</th>
               <th class="p-3">Target B Score</th>
@@ -62,12 +62,12 @@
             </tr>
           </thead>
           <tbody>
-            <tr v-for="(metric, idx) in comparisonData" :key="idx" class="border-b border-white/10">
-              <td class="p-3 font-normal text-white font-sans text-sm uppercase tracking-wider">{{ metric.name }}</td>
-              <td class="p-3 font-bold text-white">{{ metric.valA }}</td>
-              <td class="p-3 font-bold text-[#999999]">{{ metric.valB }}</td>
+            <tr v-for="(metric, idx) in comparisonData" :key="idx" class="border-b border-slate-100 dark:border-white/10">
+              <td class="p-3 font-normal text-slate-900 dark:text-white font-sans text-sm uppercase tracking-wider">{{ metric.name }}</td>
+              <td class="p-3 font-bold text-slate-900 dark:text-white">{{ metric.valA }}</td>
+              <td class="p-3 font-bold text-slate-500 dark:text-[#999999]">{{ metric.valB }}</td>
               <td class="p-3">
-                <span class="px-2 py-0.5 border border-white/40 text-white text-[11px] font-bold">
+                <span class="px-2 py-0.5 border border-slate-400 dark:border-white/40 text-slate-900 dark:text-white text-[11px] font-bold">
                   {{ metric.delta }}
                 </span>
               </td>

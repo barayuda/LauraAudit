@@ -1,10 +1,10 @@
 <template>
   <div class="flex flex-col gap-4 font-mono">
     <!-- Header & Category Filter -->
-    <div class="flex items-center justify-between flex-wrap gap-3 border-b border-white/10 pb-3">
+    <div class="flex items-center justify-between flex-wrap gap-3 border-b border-slate-200 dark:border-white/10 pb-3">
       <div>
-        <h3 class="text-sm font-normal uppercase tracking-laura-caps text-white font-sans">OPPORTUNITIES & DIAGNOSTIC RECOMMENDATIONS</h3>
-        <p class="text-xs text-[#999999]">Technical optimizations to elevate page load speed and Core Web Vitals telemetry.</p>
+        <h3 class="text-sm font-normal uppercase tracking-laura-caps text-slate-900 dark:text-white font-sans">OPPORTUNITIES & DIAGNOSTIC RECOMMENDATIONS</h3>
+        <p class="text-xs text-slate-600 dark:text-[#999999]">Technical optimizations to elevate page load speed and Core Web Vitals telemetry.</p>
       </div>
       <div class="flex gap-2 text-xs">
         <button
@@ -12,7 +12,8 @@
           :key="cat"
           @click="selectedCategory = cat"
           class="btn-laura-secondary text-[11px]"
-          :class="{ '!text-white !border-white bg-white/10': selectedCategory === cat }"
+          :class="{ 'btn-laura-secondary-active': selectedCategory === cat }"
+          :aria-pressed="selectedCategory === cat"
         >
           {{ cat }}
         </button>

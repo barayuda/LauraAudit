@@ -148,8 +148,11 @@ LauraAudit/
 │   │   ├── server.js               # MCP tool registration & stdio transport
 │   │   ├── lighthouseRunner.js     # Real headless-Chrome Lighthouse audit runner
 │   │   ├── patch.js                # Guarded dry-run/confirm file patch tool
-│   │   └── history.js              # Local JSON audit history store
+│   │   └── history.js              # Local JSON audit history store (merges mcp + SPA history)
 │   └── README.md                   # Setup & Claude Code registration instructions
+├── vite-plugins/
+│   └── laura-audit-history.js      # Dev/preview middleware: SPA audits -> .data-laura/history.json
+├── .data-laura/                    # Auto-saved SPA audit history (gitignored, created on first audit)
 ├── LICENSE                         # MIT License
 ├── README.md                       # Comprehensive project documentation
 ├── package.json                    # Dependencies & build scripts
@@ -200,6 +203,14 @@ pnpm preview
 ```
 
 ---
+
+## 🗂️ Shared Audit History
+
+Every audit run from the Studio tab or the Benchmark comparator — live or fallback — is auto-saved to **`.data-laura/history.json`** at the project root, via a small Vite dev/preview middleware (`vite-plugins/laura-audit-history.js`) the browser SPA POSTs to after each run. Entries use the same shape as `mcp-server/.data/history.json` (`{ url, formFactor, fetchTime, scores }`), plus `isLive`/`fallbackReason`/`source` for provenance.
+
+The MCP server's `list_audit_history` tool reads and merges **both** files (`mcp-server/.data/history.json` and `.data-laura/history.json`), sorted chronologically — so an AI agent asking for audit history sees runs from the SPA and from its own `run_lighthouse_audit` calls in one timeline. Both files are gitignored (local-only, machine-specific data).
+
+> Persistence only works when a server is behind the request — `pnpm dev` or `pnpm preview`. A purely static deployment of the built `dist/` output has no middleware to write to, so history capture silently no-ops there.
 
 ## 💻 Local Lighthouse CLI Integration
 

@@ -96,7 +96,8 @@
           type="button"
           @click="selectPreset(preset.url)"
           class="btn-laura-secondary text-[11px] focus-visible:ring-2 focus-visible:ring-slate-900 dark:focus-visible:ring-white"
-          :class="{ '!text-slate-900 !border-slate-900 bg-slate-100 dark:!text-white dark:!border-white dark:bg-white/10': store.currentUrl === preset.url }"
+          :class="{ 'btn-laura-secondary-active': store.currentUrl === preset.url }"
+          :aria-pressed="store.currentUrl === preset.url"
           :aria-label="`Audit preset target ${preset.label}`"
         >
           <span>{{ preset.label }}</span>
