@@ -23,12 +23,15 @@ async function readJsonHistory(file) {
 }
 
 export async function recordAudit(auditResult) {
+  const vital = (id) => auditResult.webVitals?.find((v) => v.id === id)?.value ?? null;
   const history = await readJsonHistory(HISTORY_FILE);
   history.push({
     url: auditResult.metadata.url,
     formFactor: auditResult.metadata.formFactor,
     fetchTime: auditResult.metadata.fetchTime,
     scores: auditResult.scores,
+    lcp: vital('lcp'),
+    cls: vital('cls'),
     isLive: true,
     source: 'mcp',
   });
